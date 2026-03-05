@@ -1,0 +1,14 @@
+-rootPath
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/controls
+-cmake-output
+-output-file
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/controls/.qt/qml_imports/appcontrols_conf.cmake
+-importPath
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/controls
+-importPath
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/controls/controls
+-importPath
+/home/gemy/Qt/6.10.2/gcc_64/qml
+-qrcFiles
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/controls/.qt/rcc/qmake_controls.qrc
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/controls/.qt/rcc/appcontrols_raw_qml_0.qrc

@@ -1,0 +1,8 @@
+set(__QT_DEPLOY_TARGET_appsignals_FILE /media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/signals/appsignals)
+set(__QT_DEPLOY_TARGET_appsignals_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_appPositioners_FILE /media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/Positioners/appPositioners)
+set(__QT_DEPLOY_TARGET_appPositioners_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_appcontrols_FILE /media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/controls/appcontrols)
+set(__QT_DEPLOY_TARGET_appcontrols_TYPE EXECUTABLE)
+set(__QT_DEPLOY_TARGET_appsess_3_FILE /media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/appsess_3)
+set(__QT_DEPLOY_TARGET_appsess_3_TYPE EXECUTABLE)

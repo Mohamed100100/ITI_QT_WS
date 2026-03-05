@@ -1,0 +1,7 @@
+<RCC>
+  <qresource prefix="/qt/qml/sess_3/">
+    <file alias="Main.qml">/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/Main.qml</file>
+    <file alias="MButton.qml">/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/MButton.qml</file>
+  </qresource>
+</RCC>
+

@@ -1,0 +1,14 @@
+-rootPath
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/signals
+-cmake-output
+-output-file
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/signals/.qt/qml_imports/appsignals_build.cmake
+-importPath
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/signals
+-importPath
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/signals/signals
+-importPath
+/home/gemy/Qt/6.10.2/gcc_64/qml
+-qrcFiles
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/signals/.qt/rcc/qmake_signals.qrc
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/signals/.qt/rcc/appsignals_raw_qml_0.qrc

@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/qt/qml/signals">
+    <file alias="qmldir">/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/signals/signals/qmldir</file>
+  </qresource>
+</RCC>
+

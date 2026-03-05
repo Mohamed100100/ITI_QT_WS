@@ -1,0 +1,7 @@
+module sess_3
+typeinfo appsess_3.qmltypes
+prefer :/qt/qml/sess_3/
+Main 254.0 Main.qml
+MButton 254.0 MButton.qml
+depends QtQuick
+

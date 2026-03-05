@@ -1,0 +1,14 @@
+-rootPath
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3
+-cmake-output
+-output-file
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/.qt/qml_imports/appsess_3_build.cmake
+-importPath
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug
+-importPath
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/sess_3
+-importPath
+/home/gemy/Qt/6.10.2/gcc_64/qml
+-qrcFiles
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/.qt/rcc/qmake_sess_3.qrc
+/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/build/Desktop_Qt_6_10_2-Debug/.qt/rcc/appsess_3_raw_qml_0.qrc

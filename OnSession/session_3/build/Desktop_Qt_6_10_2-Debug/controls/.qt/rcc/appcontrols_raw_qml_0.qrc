@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/qt/qml/controls/">
+    <file alias="Main.qml">/media/gemy/Linux_Workspace/ITI/QT_WS/OnSession/qml/session_3/sess_3/controls/Main.qml</file>
+  </qresource>
+</RCC>
+
