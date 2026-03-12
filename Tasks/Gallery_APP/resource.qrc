@@ -1,0 +1,20 @@
+<RCC>
+    <qresource prefix="/">
+        <file>images/images.png</file>
+        <file>images/egypt.png</file>
+        <file>images/belady.jpg</file>
+        <file>images/cropped_circle_image.png</file>
+        <file>sounds/splash_audio.mp3</file>
+        <file>images/110/mahgub.png</file>
+        <file>images/110/hesham.jpeg</file>
+        <file>images/110/gemy.png</file>
+        <file>images/110/elkashef.jpeg</file>
+        <file>images/110/ehab.jpeg</file>
+        <file>images/110/ayman.jpeg</file>
+        <file>images/110/aboelyazed.png</file>
+        <file>images/110/AbdElfatah.jpeg</file>
+        <file>sounds/gallery.mp3</file>
+        <file>images/110/youhana.jpeg</file>
+        <file>images/110/Seif.jpeg</file>
+    </qresource>
+</RCC>
