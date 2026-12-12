@@ -11,12 +11,17 @@ Qt 6 learning workspace: revision notes, practice sessions, and tasks.
 | [02.Frontend_Backend](02.Frontend_Backend/README.md) | Frontend (QML/Qt Quick) vs backend (C++/Qt) — concepts only; communication details come later |
 | [03.New_Project](03.New_Project/README.md) | Creating a new Qt Quick project — `main.cpp` and `Main.qml` explained line by line |
 
-Planned learning sequence:
+## Roadmap
 
-1. **Frontend** — QML and Qt Quick
-2. **Backend** — C++ and Qt (Core, SQL, Network, Threads)
-3. **Communication** — C++ ↔ QML bridge
-4. **Capstone** — a complete application using all layers
+The full plan — 26 chapters, 228 points — is in [ROADMAP.md](ROADMAP.md).
+
+| Part | Chapters | Focus |
+|---|---|---|
+| A — Foundations | 00–03 | What Qt is, setup, architecture, first project ✅ |
+| B — Frontend | 04–16 | QML and Qt Quick |
+| C — Backend | 17–23 | C++ and Qt Core, threads, network, SQL, i18n, media, build |
+| D — Communication | 24 | C++ ↔ QML bridge |
+| E — Practice | 25 | Consolidation projects |
 
 ## Practice work
 
