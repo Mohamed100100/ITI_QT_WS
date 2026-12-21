@@ -17,10 +17,11 @@ The details of *how* QML talks to C++ will come later in the **Communication** s
 
 1. [The big picture](#1-the-big-picture)
 2. [The frontend](#2-the-frontend)
-3. [The backend](#3-the-backend)
-4. [Frontend vs backend at a glance](#4-frontend-vs-backend-at-a-glance)
-5. [How do they communicate? (preview only)](#5-how-do-they-communicate-preview-only)
-6. [Summary](#6-summary)
+3. [QML vs Qt Quick](#3-qml-vs-qt-quick)
+4. [The backend](#4-the-backend)
+5. [Frontend vs backend at a glance](#5-frontend-vs-backend-at-a-glance)
+6. [How do they communicate? (preview only)](#6-how-do-they-communicate-preview-only)
+7. [Summary](#7-summary)
 
 ---
 
@@ -76,8 +77,8 @@ The frontend is built with **QML** and **Qt Quick**.
 
 | Technology | What it is used for |
 |---|---|
-| **QML** | The language for describing the interface — what items exist and where they are |
-| **Qt Quick** | The framework that runs QML and draws it on the screen (GPU-accelerated) |
+| **QML** | The declarative **language** for describing the interface — items, properties, bindings, signal handlers, and JavaScript |
+| **Qt Quick** | The **library of pre-built visual C++ components** exposed to QML, plus the scene graph that draws them on the GPU |
 | **Qt Quick Controls** | Ready-made controls: Button, TextField, CheckBox, Slider, ComboBox, ProgressBar, and more |
 | **Qt Quick Layouts** | `RowLayout`, `ColumnLayout`, `GridLayout` for responsive layouts |
 | **Qt Quick Dialogs** | File dialog, color dialog, message dialog |
@@ -105,7 +106,55 @@ The frontend only **asks** for data and **shows** the result. It does not own th
 
 ---
 
-## 3. The backend
+## 3. QML vs Qt Quick
+
+They are two different things that work together — the **language** and the **library of visual components**:
+
+| | **QML** | **Qt Quick** |
+|---|---|---|
+| **What it is** | A declarative **language** (+ JavaScript for logic) | A **library of pre-built visual C++ components** + the scene graph/renderer |
+| **What you do with it** | Write `.qml` files: structure, properties, bindings, handlers | *Use* its items — you instantiate them from QML by name |
+| **Role in one line** | Describes *what* the interface is | Provides the actual *things* and draws them on the GPU |
+
+### The visual items are C++ classes behind the scenes
+
+Those predefined visual items (`Window`, `Rectangle`, `Text`, `Image`, `MouseArea`) are actually **pre-written C++ classes** inside the `Qt6Quick` library (like `QQuickRectangle` and `QQuickText`) that are *exposed* so you can use them in QML.
+
+Because they are built in C++, they talk directly to the **Qt Quick Scene Graph** to draw on your GPU at 60+ FPS.
+
+```text
+QML file (what you write)                  ← the language: declarative structure + bindings
+  Rectangle { width: 200; height: 100 }    ← uses a Qt Quick item by its QML name
+        │
+        ▼
+Qt Quick library (Qt6Quick)                ← pre-written C++ classes
+  QQuickRectangle, QQuickText, QQuickImage, …
+        │
+        ▼
+Qt Quick Scene Graph (RHI) ──► GPU ──► screen
+```
+
+### How Qt organizes those ready-made visual blocks
+
+Qt groups the components into QML **imports**, so each `.qml` file pulls in only the layers it needs:
+
+- **`import QtQuick`** — basic building blocks: `Window`, `Rectangle`, `Text`, `Image`, `Item`, animations, and mouse/touch handlers.
+- **`import QtQuick.Shapes`** — custom vector shapes: lines, curves, arcs, and polygons (`Shape`, `ShapePath`).
+- **`import QtQuick.Controls`** — ready-made interactive UI widgets built on top of Qt Quick: `Button`, `Slider`, `CheckBox`, `TextField`, `ComboBox`.
+
+So **QML is the language you write in**, and **Qt Quick is the box of pre-built visual C++ components** (shapes, text, images, animations) that you plug together using QML.
+
+![Qt 6 application architecture stack: QML/JavaScript on top, Qt Quick / Qt Quick Controls / Qt Quick 3D in the frontend, C++ core, then OS and hardware](images/01-qt6-architecture-stack.jpg)
+
+*Figure 1 — The Qt 6 application architecture stack: QML/JavaScript at the top, the Qt Quick modules (frontend layer) beneath it, the C++ core (backend), then the platform abstraction and OS/hardware.*
+
+![Qt Framework overview: Qt Quick sits in the Front End UI box with QML and JavaScript inside it, while Qt Widgets and C++ sit beside it and Qt Core and C++ run along the bottom](images/02-qt-framework-qml-qtquick.png)
+
+*Figure 2 — Where QML lives: QML + JavaScript are the languages inside Qt Quick (frontend), Qt Core is the backend foundation, and Qt Widgets is the separate pure-C++ UI alternative.*
+
+---
+
+## 4. The backend
 
 ### What is the backend?
 
@@ -159,7 +208,7 @@ The backend does not know how the screen looks. It only knows **data** and **ope
 
 ---
 
-## 4. Frontend vs backend at a glance
+## 5. Frontend vs backend at a glance
 
 | | Frontend | Backend |
 |---|---|---|
@@ -177,7 +226,7 @@ Simple test for any feature — ask:
 
 ---
 
-## 5. How do they communicate? (preview only)
+## 6. How do they communicate? (preview only)
 
 The frontend and the backend are two different parts: QML on one side and C++ on the other.
 
@@ -192,9 +241,10 @@ That is all you need to know in this chapter. **No code and no details here.**
 
 ---
 
-## 6. Summary
+## 7. Summary
 
 - **Frontend = QML + Qt Quick** — what the user sees and touches.
+- **QML is the language; Qt Quick is the library** — QML describes the UI, Qt Quick supplies the pre-written visual C++ classes (`QQuickRectangle`, `QQuickText`, …) that are exposed to QML and draw through the scene graph on the GPU.
 - **Backend = C++ + Qt modules** — logic, data, database, network, files, and hardware.
 - **There are ways for QML and C++ to communicate** — details come later in the Communication section.
 
