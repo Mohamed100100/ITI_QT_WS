@@ -1,6 +1,6 @@
 # Roadmap — Qt 6 Revision Repo
 
-This is the full plan for the revision half of this repository: **26 chapters**, **228 points**, ordered as **frontend → backend → communication**.
+This is the full plan for the revision half of this repository: **27 chapters**, **234 points**, ordered as **frontend → backend → communication**.
 
 It is built from two references:
 
@@ -9,7 +9,7 @@ It is built from two references:
 
 ## How to read this
 
-- Chapters are numbered `00`–`25` and map to folders at the repo root.
+- Chapters are numbered `00`–`26` and map to folders at the repo root.
 - Each point is one teachable topic, numbered from `0`.
 - **✅ written** — the chapter folder exists and the points are covered.
 - **🔜 planned** — the chapter is not written yet; no link is provided.
@@ -19,10 +19,10 @@ It is built from two references:
 | Part | Chapters | Focus | Status |
 |---|---|---|---|
 | A — Foundations | 00–03 | What Qt is, setup, architecture, first project | ✅ 4 / 4 |
-| B — Frontend | 04–16 | QML and Qt Quick | 🔜 0 / 13 |
-| C — Backend | 17–23 | C++ and Qt Core, threads, network, SQL, i18n, media, build | 🔜 0 / 7 |
-| D — Communication | 24 | C++ ↔ QML bridge | 🔜 0 / 1 |
-| E — Practice | 25 | Consolidation projects | 🔜 0 / 1 |
+| B — Frontend | 04–17 | QML and Qt Quick | ✅ 8 / 14 |
+| C — Backend | 18–24 | C++ and Qt Core, threads, network, SQL, i18n, media, build | 🔜 0 / 7 |
+| D — Communication | 25 | C++ ↔ QML bridge | 🔜 0 / 1 |
+| E — Practice | 26 | Consolidation projects | 🔜 0 / 1 |
 
 ---
 
@@ -111,98 +111,119 @@ It is built from two references:
 14. Common mistakes
 15. Exercises
 
-## 05 — QML Syntax and Data Types 🔜
+## 05 — QML Basic Elements ✅
 
-0. Declarative syntax and imports
-1. Objects, ids, properties
-2. Basic data types
-3. Value types
-4. JavaScript and `var`
-5. Custom types and enums
-6. Property bindings
-7. The `Qt` global object
-8. Property change handlers
-9. Grouped properties
-10. Type conversion
+[Open the chapter →](05.QML_Basic_Elements/README.md)
 
-## 06 — Visual Elements 🔜
-
-0. Item as base container
-1. Rectangle, radius, border, gradient
+0. Window
+1. Rectangle
 2. Text
-3. Image
-4. Image sources: working dir, qrc, absolute
-5. Element hierarchy and parenting
-6. Z-order, opacity, clipping
-7. Shapes: PathRectangle and manual gradients
-8. RectangularShadow and effects
+3. Data types
+4. Property bindings
+5. MouseArea
+6. Qt global object
+7. Property change handlers
+8. Item as container
+9. Image (3 ways to load an image)
+10. Grouped properties
 
-## 07 — Events and Input 🔜
+## 06 — QML More Elements ✅
 
-0. MouseArea basics
-1. Click, press, release, double-click
-2. Hover and accepted buttons
-3. Drag
-4. Keys and focus
-5. Pointer handlers
-6. Event propagation
+[Open the chapter →](06.QML_More_Elements/README.md)
 
-## 08 — Positioning 🔜
+Dialogs:
+0. `ColorDialog` — colour picker, `selectedColor`, `open()`, `onAccepted` / `onRejected`
+1. `Messagedialog` — title/text/informative text, standard button flags, `onAccepted` / `onRejected`, `onButtonClicked(button, role)`
 
-0. X, Y, Z
-1. Width, height, implicit sizes
-2. Anchors
-3. Anchor conflicts
-4. Positioners: Column, Row, Grid, Flow
-5. Spacing and layout direction
-6. When not to use positioners
+Transforms and animations:
+2. Transforms — `rotation`, `scale`, `transformOrigin`, and the `transform` list (`Rotation`, `Scale`, `Translate`)
+3. Animation — `NumberAnimation`, `RotationAnimation`, `PropertyAnimation`, `running`, `loops: Animation.Infinite`, `easing`
+4. `Behavior` — implicit animation on property changes (`Behavior on x / y / color / scale`)
+5. `ColorAnimation` — animating a colour property explicitly and chaining from the current colour
 
-## 09 — Layouts 🔜
+## 07 — QML Custom Elements ✅
 
-0. RowLayout, ColumnLayout, GridLayout
-1. Fill width and fill height
-2. Preferred, minimum, maximum sizes
-3. Alignment and margins
-4. Row, column, column span
-5. Responsive resizing
-6. Layouts vs anchors vs positioners
+[Open the chapter →](07.QML_CustomElements/README.md)
 
-## 10 — Custom Components 🔜
+0. What a custom element is (a `.qml` file = a type)
+1. File name = type name, scope and naming rules
+2. The `MButton` example: root `Item` + `Rectangle` + `Text` + `MouseArea`
+3. Public API: custom properties and `property alias`
+4. Custom signals and `on<Signal>` handlers
+5. Implicit sizing (`implicitWidth` / `implicitHeight`) and reuse
+6. CMake `QML_FILES` and QML module registration
 
-0. Reusable .qml files
-1. File name equals type name
-2. The MButton example
-3. Exposed properties
-4. Exposed signals
-5. Property alias
-6. Default and required properties
-7. QML modules in CMake
+## 08 — Positioners, Layouts and Model/View ✅
 
-## 11 — Signals and Slots in QML 🔜
+[Open the chapter →](08.Positioners_Layouts_ModelView/README.md)
 
-0. Built-in signals and handlers
-1. Signal parameters
-2. Property change signals
-3. The Connections element
-4. Declaring custom signals
-5. Signal to method
-6. Connect and disconnect
-7. Qt 6 connection changes
+0. Positioners: `Row`, `Column`, `Grid`, `Flow` (arrange fixed-size children)
+1. Layouts: `RowLayout`, `ColumnLayout`, `GridLayout` (`Layout.*` resizing)
+2. Model/View: `ListView`, `GridView`, `TableView`, `Repeater`
+3. Models, roles, delegates, scrolling and recycling
+4. The difference and when to use each approach
 
-## 12 — Qt Quick Controls 🔜
+## 09 — Qt Quick Controls ✅
+
+[Open the chapter →](09.QuickControls/README.md)
+
+0. `Button` — push button, variants, checkable, `RoundButton`
+1. `BusyIndicator` — spinner for unknown-duration work
+2. `CheckBox` — independent, exclusive (`ButtonGroup`), tristate
+3. `ComboBox` — array / `ListModel` models, custom delegate, editable mode
+4. `Dial` / knob — rotary value control, `wrap`, custom styling
+5. `SwipeView` + `PageIndicator` — swipeable pages and dots
+6. `ProgressBar` — determinate and indeterminate progress
+7. `RangeSlider` — two-handle min/max range selector
+8. `Flickable` + `ScrollBar` — scrolling content larger than the viewport
+9. `Slider` — single-value slider, horizontal/vertical, `live`
+10. `Switch` — sliding on/off toggle
+11. `TabBar` + `StackView` + `Page` — tabs and push/pop page navigation
+
+## 10 — Navigation Between Pages ✅
+
+[Open the chapter →](10.Navigation_Between_Pages/README.md)
+
+0. `StackView` — push, pop, replace and history
+1. `SwipeView` — swipeable pages and `PageIndicator`
+2. `TabBar` + `StackLayout` — persistent tabs that keep state
+3. `Loader` — lazy page loading, swapping and unloading
+4. Multiple `Window`s — declarative, dynamic and modal windows
+5. Navigation controller — route names, guards and history
+
+## 11 — Resizing and Responsive Layouts ✅
+
+[Open the chapter →](11.Resizing_and_Responsive_Layouts/README.md)
+
+0. `Window` resizing — initial size, min/max constraints, visibility
+1. Anchors and parent sizing — fill, opposite edges, `centerIn`
+2. Layouts — `Layout.fillWidth`/`fillHeight`, preferred, stretch factors
+3. Fixed vs flexible sizing — fixed panels, capped content, eliding/wrapping text
+4. Responsive breakpoints — compact/medium/wide, grid columns, `Flow`
+5. Reusable auto-sizing components — `implicitWidth`/`implicitHeight`, flexible cards
+
+## 12 — QML Code Organization ✅
+
+[Open the chapter →](12.QML_Code_Organization/README.md)
+
+0. Screen decomposition — full view → header/body/bottom bar → screen, app shell
+1. Files, folders and naming — `screens/` vs `components/`, PascalCase, unique base names, `QML_FILES`
+2. Component API — `id: root`, defaults, aliases, `readonly` derived values, signals, functions
+3. Data flow and composition — state in the screen, props down, signals up, independent siblings
+4. Theme and style system — `Theme.qml` singleton, semantic tokens, `QT_QML_SINGLETON_TYPE`
+5. Refactoring and shared components — extracting repeated UI, when to split, reuse
+
+## 13 — Forms and Input Controls 🔜
 
 0. Controls vs plain Items
-1. Label and Button
-2. TextField and TextArea
-3. CheckBox, Switch, RadioButton
-4. Slider, RangeSlider, Dial
-5. ComboBox
-6. ProgressBar, BusyIndicator, ScrollBar
-7. TabBar, SwipeView, PageIndicator
-8. Styling controls
-9. Building a custom control
+1. `TextField` and `TextArea`
+2. Input validation and input masks
+3. `RadioButton` and exclusive groups
+4. `Label` with rich text and eliding
+5. Form layouts with layouts and validation
+6. Customizing controls and styles
 
-## 13 — Model / View 🔜
+## 14 — Model / View 🔜
 
 0. Models: ListModel, arrays, C++
 1. ListView, GridView, PathView
@@ -213,7 +234,7 @@ It is built from two references:
 6. Sections, header, footer
 7. Performance with large models
 
-## 14 — Dialogs and Popups 🔜
+## 15 — Dialogs and Popups 🔜
 
 0. Popup basics
 1. Dialog and MessageDialog
@@ -222,7 +243,7 @@ It is built from two references:
 4. Modal popups
 5. Custom popup styling
 
-## 15 — Animation 🔜
+## 16 — Animation 🔜
 
 0. Property, Number, Color animations
 1. Easing curves
@@ -233,20 +254,28 @@ It is built from two references:
 6. Animations in delegates
 7. Effects: neon border, ripple, progress, navbar, theme switch
 
-## 16 — Navigation 🔜
+## 17 — Positioning, Anchors and Signals 🔜
 
-0. StackView push, pop, replace
-1. Page and its header/footer
-2. Passing parameters
-3. Navigating between QML files
-4. Back-stack and Android back
-5. SwipeView vs StackView
+0. X, Y, Z
+1. Width, height, implicit sizes
+2. Anchors
+3. Anchor conflicts
+4. Spacing and layout direction
+5. Implicit sizing for reusable components
+6. Built-in signals and handlers
+7. Signal parameters
+8. Property change signals
+9. The Connections element
+10. Declaring custom signals
+11. Signal to method
+12. Connect and disconnect
+13. Qt 6 connection changes
 
 ---
 
 # Part C — Backend (C++)
 
-## 17 — C++ Refresher and Project Design 🔜
+## 18 — C++ Refresher and Project Design 🔜
 
 0. Classes, headers, sources
 1. Constructors, destructors, RAII
@@ -257,7 +286,7 @@ It is built from two references:
 6. Sequence diagram
 7. CMake project skeleton
 
-## 18 — Threads 🔜
+## 19 — Threads 🔜
 
 0. Why threads
 1. The GUI thread
@@ -269,7 +298,7 @@ It is built from two references:
 7. Updating QML from threads
 8. Common mistakes
 
-## 19 — Network and REST 🔜
+## 20 — Network and REST 🔜
 
 0. HTTP request and response
 1. QNetworkAccessManager
@@ -280,7 +309,7 @@ It is built from two references:
 6. Passing data to QML
 7. Consuming a real API
 
-## 20 — Storage and SQL 🔜
+## 21 — Storage and SQL 🔜
 
 0. Settings for simple persistence
 1. File I/O
@@ -292,7 +321,7 @@ It is built from two references:
 7. Full CRUD application
 8. Migrations
 
-## 21 — Internationalization 🔜
+## 22 — Internationalization 🔜
 
 0. i18n vs l10n
 1. qsTr, tr, qsTranslate
@@ -304,7 +333,7 @@ It is built from two references:
 7. Runtime language switching
 8. RTL considerations
 
-## 22 — Multimedia 🔜
+## 23 — Multimedia 🔜
 
 0. MediaPlayer, AudioOutput, VideoOutput
 1. Local vs streamed media
@@ -312,7 +341,7 @@ It is built from two references:
 3. Radio and streaming
 4. Camera and capture
 
-## 23 — Build and Deployment 🔜
+## 24 — Build and Deployment 🔜
 
 0. CMake targets
 1. Debug vs Release
@@ -326,7 +355,7 @@ It is built from two references:
 
 # Part D — Communication
 
-## 24 — QML and C++ Communication 🔜
+## 25 — QML and C++ Communication 🔜
 
 0. Meta-object system and moc
 1. QObject and Q_OBJECT
@@ -347,7 +376,7 @@ It is built from two references:
 
 # Part E — Practice
 
-## 25 — Projects 🔜
+## 26 — Projects 🔜
 
 0. Mini Project 1
 1. Registration form
@@ -371,63 +400,63 @@ Every lecture from the playlist is assigned to a chapter.
 | 3 | Creating a project | 03 |
 | 4A | Window Component (Part 1) | 04 |
 | 4B | Window Component (Part 2) | 04 |
-| 5 | Rectangle & Gradient | 06 |
-| 6 | Text | 06 |
-| 7 | Label | 12 |
-| 8 | Image | 06 |
-| 9 | Button | 12 |
-| 9.5 | Custom Buttons Showcase | 10 |
-| 10 | MouseArea | 07 |
-| 11 | Positioning: X, Y & Z | 08 |
-| 12 | Positioning: Anchors | 08 |
-| 13 | Column and Row | 08 |
-| 14 | Mini Project 1 | 25 |
-| 15 | Customizing BusyIndicator | 12 |
-| 16 | Customizing CheckBox | 12 |
-| 17 | ListView, ListModel, Delegate | 13 |
-| 18 | TextField & Input | 12 |
-| 19 | Registration Form (Part 1) | 25 |
-| 20 | Registration Form (Part 2) | 25 |
-| 21 | ContextProperty | 24 |
-| 22 | qmlRegisterType | 24 |
-| 23 | qmlRegisterSingletonType | 24 |
-| 24 | QML_ELEMENT, QML_SINGLETON & Modules | 24 |
-| 25 | Project — Login Form UI | 25 |
-| 26 | Layouts — RowLayout, ColumnLayout, GridLayout | 09 |
-| 27 | Shapes — Manual Gradient & PathRectangle | 06 |
-| 28 | Shapes — Continued | 06 |
-| 29 | Project — Upload File Form | 25 |
+| 5 | Rectangle & Gradient | 07 |
+| 6 | Text | 07 |
+| 7 | Label | 09 |
+| 8 | Image | 07 |
+| 9 | Button | 09 |
+| 9.5 | Custom Buttons Showcase | 07 |
+| 10 | MouseArea | 08 |
+| 11 | Positioning: X, Y & Z | 05, 08 |
+| 12 | Positioning: Anchors | 11 |
+| 13 | Column and Row | 08, 11 |
+| 14 | Mini Project 1 | 26 |
+| 15 | Customizing BusyIndicator | 09 |
+| 16 | Customizing CheckBox | 09 |
+| 17 | ListView, ListModel, Delegate | 14 |
+| 18 | TextField & Input | 13 |
+| 19 | Registration Form (Part 1) | 26 |
+| 20 | Registration Form (Part 2) | 26 |
+| 21 | ContextProperty | 25 |
+| 22 | qmlRegisterType | 25 |
+| 23 | qmlRegisterSingletonType | 25 |
+| 24 | QML_ELEMENT, QML_SINGLETON & Modules | 25 |
+| 25 | Project — Login Form UI | 26 |
+| 26 | Layouts — RowLayout, ColumnLayout, GridLayout | 08, 11 |
+| 27 | Shapes — Manual Gradient & PathRectangle | 07 |
+| 28 | Shapes — Continued | 07 |
+| 29 | Project — Upload File Form | 26 |
 | 30 | ApplicationWindow | 04 |
-| 31 | Build Static Qt 6+ | 23 |
-| 31.5 | More Explanation on Static Qt | 23 |
-| 32 | Popup and Timer | 14 |
-| 33 | Todo App (Part 1) | 25 |
-| 34 | ListModel methods & ScrollBar | 13 |
-| 35 | Todo App (Part 2) | 25 |
-| 36 | Animations (Part 1) | 15 |
-| 37 | Animations (Part 2) | 15 |
-| 38 | Neon Border Animation | 15 |
-| 39 | RectangularShadow | 06 |
-| 40 | Tab Navbar Animation | 15 |
-| 41 | BorderButton Animation | 15 |
-| 42 | Circular Progress Animation | 15 |
-| 43 | Ripple Effect Animation | 15 |
-| 44 | StackView and Page | 16 |
-| 45 | SaaS Dashboard (Part 1) | 25 |
-| 46 | SaaS Dashboard (Part 2) | 25 |
-| 47 | SaaS Dashboard (Part 3) | 25 |
-| 48 | SaaS Dashboard (Part 4) | 25 |
-| 49 | Customizing ComboBox | 12 |
-| 50 | Getting Started with Qt SQL | 20 |
-| 51 | Qt SQL: Fetch and Insert | 20 |
-| 52 | Qt SQL: Update and Delete | 20 |
-| 53 | Qt SQL: CRUD Project (Part 1) | 20 + 25 |
-| 54 | Qt SQL: CRUD Project (Part 2) | 20 + 25 |
-| 55 | Navigate between pages | 16 |
-| 56 | Qt Network — Introduction | 19 |
-| 57 | Qt Network — Passing to QML | 19 |
-| 58 | Animated Theme Switch | 15 |
-| 59 | Modal Popups | 14 |
+| 31 | Build Static Qt 6+ | 24 |
+| 31.5 | More Explanation on Static Qt | 24 |
+| 32 | Popup and Timer | 15 |
+| 33 | Todo App (Part 1) | 26 |
+| 34 | ListModel methods & ScrollBar | 14 |
+| 35 | Todo App (Part 2) | 26 |
+| 36 | Animations (Part 1) | 16 |
+| 37 | Animations (Part 2) | 16 |
+| 38 | Neon Border Animation | 16 |
+| 39 | RectangularShadow | 07 |
+| 40 | Tab Navbar Animation | 16 |
+| 41 | BorderButton Animation | 16 |
+| 42 | Circular Progress Animation | 16 |
+| 43 | Ripple Effect Animation | 16 |
+| 44 | StackView and Page | 10 |
+| 45 | SaaS Dashboard (Part 1) | 26 |
+| 46 | SaaS Dashboard (Part 2) | 26 |
+| 47 | SaaS Dashboard (Part 3) | 26 |
+| 48 | SaaS Dashboard (Part 4) | 26 |
+| 49 | Customizing ComboBox | 09 |
+| 50 | Getting Started with Qt SQL | 21 |
+| 51 | Qt SQL: Fetch and Insert | 21 |
+| 52 | Qt SQL: Update and Delete | 21 |
+| 53 | Qt SQL: CRUD Project (Part 1) | 21 + 26 |
+| 54 | Qt SQL: CRUD Project (Part 2) | 21 + 26 |
+| 55 | Navigate between pages | 10 |
+| 56 | Qt Network — Introduction | 20 |
+| 57 | Qt Network — Passing to QML | 20 |
+| 58 | Animated Theme Switch | 16 |
+| 59 | Modal Popups | 15 |
 
 # Appendix B — Repo folder coverage
 
@@ -438,26 +467,26 @@ Every lecture from the playlist is assigned to a chapter.
 | `02.Qt6_QML` | 05 |
 | `03.Qt6_InstallationLinux` | 01 |
 | `04.Qt6_QML_HelloWorld` | 03, 04 |
-| `05.SyntaxExamples/00.Shapes` | 05, 06 |
+| `05.SyntaxExamples/00.Shapes` | 05, 07 |
 | `05.SyntaxExamples/01.QML_BasicDataTypes` | 05 |
 | `05.SyntaxExamples/02.PropertyBindings` | 05 |
 | `05.SyntaxExamples/03.QtGlobalObject` | 05 |
 | `05.SyntaxExamples/04.propertyChangeHandlers` | 05 |
-| `06.QML_BasicElements` | 06 |
-| `07.QML_CustomElements` | 10 |
-| `08.Signals_Slots` | 11 |
-| `09.Positioners` | 08, 09 |
-| `10.QuickControls` | 12 |
-| `11.Dialog` | 14 |
-| `12.ModelView` | 13 |
-| `13.Animation` | 15 |
-| `14.Network` | 02, 19 |
-| `15.Storage` | 20 |
-| `16.Cpp_QML_Communication` | 24 |
-| `17.Translations_Localization` | 21 |
-| `18.Qt_Threads` | 18 |
-| `19.Media_Radio_Player` | 22 |
-| `cppProject` | 17 |
+| `06.QML_BasicElements` | 07 |
+| `07.QML_CustomElements` | 07 |
+| `08.Signals_Slots` | 17 |
+| `09.Positioners` | 08, 11 |
+| `10.QuickControls` | 09 |
+| `11.Dialog` | 15 |
+| `12.ModelView` | 08, 14 |
+| `13.Animation` | 16 |
+| `14.Network` | 02, 20 |
+| `15.Storage` | 21 |
+| `16.Cpp_QML_Communication` | 25 |
+| `17.Translations_Localization` | 22 |
+| `18.Qt_Threads` | 19 |
+| `19.Media_Radio_Player` | 23 |
+| `cppProject` | 18 |
 
 # Appendix C — Not covered by either reference
 
@@ -471,3 +500,13 @@ These need separate sources (Qt documentation or dedicated material):
 - Git and CMake fundamentals
 - Installer packaging (Qt Installer Framework)
 - Security: network and SQL injection
+
+---
+
+# Standalone topics (outside the 27 chapters)
+
+Written explainers that cut across chapters rather than belonging to one:
+
+| Index | Topic | Covers | Related chapters |
+|---|---|---|---|
+| 04 | [04.Qml_Build_Pipeline_and_Runtime](04.Qml_Build_Pipeline_and_Runtime/README.md) | Build-time tools (moc, qmlcachegen/qmlsc, qmltc, rcc, compiler, linker) and what the QML Engine + V4 VM do at runtime — with diagrams | 03, 24, 25 |
