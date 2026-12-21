@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing horizontal, vertical and stepped non-live Slider controls.](images/slider.png)
+
+*Screenshot of the [`example/`](example) app — horizontal, vertical and stepped non-live sliders.*
+
 ---
 
 ## Table of contents

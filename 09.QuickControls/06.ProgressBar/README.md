@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing a determinate ProgressBar at 62%, an indeterminate ProgressBar and a custom range ProgressBar.](images/progressbar.png)
+
+*Screenshot of the [`example/`](example) app — determinate progress at 62%, an indeterminate bar and a custom 0–250 range.*
+
 ---
 
 ## Table of contents

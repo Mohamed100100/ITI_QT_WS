@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing a vertically scrollable Flickable with a ScrollBar and a horizontal chip list.](images/flickable-scrollbar.png)
+
+*Screenshot of the [`example/`](example) app — a vertical flickable with a visible scrollbar and a horizontal chip strip.*
+
 ---
 
 ## Table of contents

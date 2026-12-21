@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing independent checkboxes, an exclusive ButtonGroup and a tristate Select all checkbox.](images/checkbox.png)
+
+*Screenshot of the [`example/`](example) app — independent options, an exclusive `ButtonGroup`, and the tristate Select all box.*
+
 ---
 
 ## Table of contents

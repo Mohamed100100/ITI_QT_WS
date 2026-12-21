@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing standard, highlighted, flat, disabled and checkable buttons with a RoundButton counter and status bar.](images/button.png)
+
+*Screenshot of the [`example/`](example) app — standard, highlighted, flat and disabled buttons, checkable style buttons, `RoundButton` counters and the live status bar.*
+
 ---
 
 ## Table of contents

@@ -89,13 +89,28 @@ Window {
 
 ---
 
+## Preview gallery
+
+Screenshots of every example in this chapter (click a preview to open its topic):
+
+| | | |
+|---|---|---|
+| [![Button example](00.Button/images/button.png)](00.Button/README.md)<br>**00 · Button** | [![BusyIndicator example](01.BusyIndicator/images/busyindicator.png)](01.BusyIndicator/README.md)<br>**01 · BusyIndicator** | [![CheckBox example](02.CheckBox/images/checkbox.png)](02.CheckBox/README.md)<br>**02 · CheckBox** |
+| [![ComboBox example](03.ComboBox/images/combobox.png)](03.ComboBox/README.md)<br>**03 · ComboBox** | [![Dial example](04.Dial_Knob/images/dial-knob.png)](04.Dial_Knob/README.md)<br>**04 · Dial / Knob** | [![SwipeView and PageIndicator example](05.SwipeView_PageIndicator/images/swipeview-pageindicator.png)](05.SwipeView_PageIndicator/README.md)<br>**05 · SwipeView + PageIndicator** |
+| [![ProgressBar example](06.ProgressBar/images/progressbar.png)](06.ProgressBar/README.md)<br>**06 · ProgressBar** | [![RangeSlider example](07.RangleSlider/images/rangeslider.png)](07.RangleSlider/README.md)<br>**07 · RangeSlider** | [![Flickable and ScrollBar example](08.Flickable_ScrollBar/images/flickable-scrollbar.png)](08.Flickable_ScrollBar/README.md)<br>**08 · Flickable + ScrollBar** |
+| [![Slider example](09.Slider/images/slider.png)](09.Slider/README.md)<br>**09 · Slider** | [![Switch example](10.Switch/images/switch.png)](10.Switch/README.md)<br>**10 · Switch** | [![Pages and TabBar example](11.Pages_TabBar/images/pages-tabbar.png)](11.Pages_TabBar/README.md)<br>**11 · Pages + TabBar** |
+
+---
+
 ## 3. How the examples are built
 
-Every topic folder keeps its notes in `README.md` and its code in an **`example/`** sub-folder, which is a complete, standalone **Qt 6 / CMake project**:
+Every topic folder keeps its notes in `README.md`, its code in an **`example/`** sub-folder (a complete, standalone **Qt 6 / CMake project**), and its screenshot in `images/`:
 
 ```text
 09.QuickControls/00.Button/
-├── README.md          ← the topic notes
+├── README.md          ← the topic notes (with the screenshot embedded)
+├── images/
+│   └── button.png     ← screenshot of the running example
 └── example/           ← complete CMake project
     ├── CMakeLists.txt
     ├── main.cpp

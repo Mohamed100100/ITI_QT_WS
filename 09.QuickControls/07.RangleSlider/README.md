@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing horizontal and vertical RangeSlider controls with two handles.](images/rangeslider.png)
+
+*Screenshot of the [`example/`](example) app — a horizontal price range, a vertical range and Reset / Select all buttons.*
+
 ---
 
 ## Table of contents

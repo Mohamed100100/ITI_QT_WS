@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing Switch controls for settings and for driving other properties.](images/switch.png)
+
+*Screenshot of the [`example/`](example) app — Wi-Fi / Bluetooth settings switches and switches driving other properties.*
+
 ---
 
 ## Table of contents

@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing a TabBar with Home, Profile and Settings tabs and a StackView page.](images/pages-tabbar.png)
+
+*Screenshot of the [`example/`](example) app — the Home tab with a `StackView` page, plus Profile and Settings tabs.*
+
 ---
 
 ## Table of contents

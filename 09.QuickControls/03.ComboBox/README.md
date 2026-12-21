@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing a string-array ComboBox, a ListModel ComboBox and an editable ComboBox.](images/combobox.png)
+
+*Screenshot of the [`example/`](example) app — a string-array model, a `ListModel` with a custom delegate, and an editable ComboBox.*
+
 ---
 
 ## Table of contents

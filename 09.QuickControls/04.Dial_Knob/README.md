@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing three dials: basic, wrapping and custom-styled.](images/dial-knob.png)
+
+*Screenshot of the [`example/`](example) app — a basic dial, a wrapping dial and a custom-styled knob.*
+
 ---
 
 ## Table of contents

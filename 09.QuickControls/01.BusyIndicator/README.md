@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing a running BusyIndicator, size variants and a simulated loading card.](images/busyindicator.png)
+
+*Screenshot of the [`example/`](example) app — the spinner running and idle, three size variants, and a simulated load that stops automatically.*
+
 ---
 
 ## Table of contents

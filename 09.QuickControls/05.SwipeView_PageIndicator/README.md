@@ -8,6 +8,10 @@
 
 This topic is part of [chapter 09 — Qt Quick Controls](../README.md).
 
+![Screenshot of the example app showing a SwipeView on page 1 with PageIndicator dots and Previous and Next buttons.](images/swipeview-pageindicator.png)
+
+*Screenshot of the [`example/`](example) app — three colour pages, `PageIndicator` dots and Previous / Next controls.*
+
 ---
 
 ## Table of contents
