@@ -377,4 +377,4 @@ Small edits that teach you more than reading:
 ---
 
 **Previous chapter:** [02 — Frontend and Backend](../02.Frontend_Backend/README.md)  
-**Next chapter:** Frontend — QML and Qt Quick basics
+**Next chapter:** [04 — QML Build Pipeline and Runtime](../04.Qml_Build_Pipeline_and_Runtime/README.md)
