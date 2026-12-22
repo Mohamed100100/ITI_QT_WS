@@ -541,4 +541,4 @@ qml Main.qml
 ---
 
 **Previous chapter:** [11 — Resizing and Responsive Layouts](../11.Resizing_and_Responsive_Layouts/README.md)  
-**Next chapter:** [13 — Forms and Input Controls](../ROADMAP.md) (planned — see the [roadmap](../ROADMAP.md))
+**Next chapter:** [13 — QML and C++ Communication](../13.QML_CPP_Communication/README.md)

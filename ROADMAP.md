@@ -1,6 +1,6 @@
 # Roadmap — Qt 6 Revision Repo
 
-This is the full plan for the revision half of this repository: **27 chapters**, **235 points**, ordered as **frontend → backend → communication**.
+This is the full plan for the revision half of this repository: **27 chapters**, **219 points**, ordered as **foundations → frontend → QML↔C++ communication → backend → practice**.
 
 It is built from two references:
 
@@ -19,10 +19,9 @@ It is built from two references:
 | Part | Chapters | Focus | Status |
 |---|---|---|---|
 | A — Foundations | 00–03 | What Qt is, setup, architecture, first project | ✅ 4 / 4 |
-| B — Frontend | 04–17 | QML and Qt Quick | ✅ 8 / 14 |
-| C — Backend | 18–24 | C++ and Qt Core, threads, network, SQL, i18n, media, build | 🔜 0 / 7 |
-| D — Communication | 25 | C++ ↔ QML bridge | 🔜 0 / 1 |
-| E — Practice | 26 | Consolidation projects | 🔜 0 / 1 |
+| B — Frontend and Communication | 04–18 | QML, Qt Quick and the QML↔C++ bridge | ✅ 9 / 15 |
+| C — Backend | 19–25 | C++ and Qt Core, threads, network, SQL, i18n, media, build | 🔜 0 / 7 |
+| D — Practice | 26 | Consolidation projects | 🔜 0 / 1 |
 
 ---
 
@@ -90,7 +89,7 @@ It is built from two references:
 
 ---
 
-# Part B — Frontend (QML)
+# Part B — Frontend and Communication
 
 ## 04 — Window 🔜
 
@@ -214,7 +213,17 @@ Transforms and animations:
 5. Refactoring and shared components — extracting repeated UI, when to split, reuse
 6. Multi-screen app structure — screen inventory (splash, home, info, ...), overlays vs screens, per-screen structure, Audio Player screenshot split into components, `StackView` shell
 
-## 13 — Forms and Input Controls 🔜
+## 13 — QML and C++ Communication ✅
+
+[Open the chapter →](13.QML_CPP_Communication/README.md)
+
+0. Signals and slots — QML built-in/custom signals, `Connections`, C++ `QObject::connect`
+1. Context properties and `Q_INVOKABLE` — `setContextProperty`, invokable methods, public slots, C++ signals to QML
+2. `Q_PROPERTY` and bindings — `READ`/`WRITE`/`NOTIFY`, guarded setters, computed properties
+3. QML types and singletons — `QML_ELEMENT`, `QML_SINGLETON`, QML modules, `qt_add_qml_module`
+4. Task Manager app — end-to-end `Q_PROPERTY` + `Q_INVOKABLE` + signals + `QVariantList` model
+
+## 14 — Forms and Input Controls 🔜
 
 0. Controls vs plain Items
 1. `TextField` and `TextArea`
@@ -224,7 +233,7 @@ Transforms and animations:
 5. Form layouts with layouts and validation
 6. Customizing controls and styles
 
-## 14 — Model / View 🔜
+## 15 — Model / View 🔜
 
 0. Models: ListModel, arrays, C++
 1. ListView, GridView, PathView
@@ -235,7 +244,7 @@ Transforms and animations:
 6. Sections, header, footer
 7. Performance with large models
 
-## 15 — Dialogs and Popups 🔜
+## 16 — Dialogs and Popups 🔜
 
 0. Popup basics
 1. Dialog and MessageDialog
@@ -244,7 +253,7 @@ Transforms and animations:
 4. Modal popups
 5. Custom popup styling
 
-## 16 — Animation 🔜
+## 17 — Animation 🔜
 
 0. Property, Number, Color animations
 1. Easing curves
@@ -255,7 +264,7 @@ Transforms and animations:
 6. Animations in delegates
 7. Effects: neon border, ripple, progress, navbar, theme switch
 
-## 17 — Positioning, Anchors and Signals 🔜
+## 18 — Positioning, Anchors and Implicit Sizing 🔜
 
 0. X, Y, Z
 1. Width, height, implicit sizes
@@ -263,20 +272,12 @@ Transforms and animations:
 3. Anchor conflicts
 4. Spacing and layout direction
 5. Implicit sizing for reusable components
-6. Built-in signals and handlers
-7. Signal parameters
-8. Property change signals
-9. The Connections element
-10. Declaring custom signals
-11. Signal to method
-12. Connect and disconnect
-13. Qt 6 connection changes
 
 ---
 
 # Part C — Backend (C++)
 
-## 18 — C++ Refresher and Project Design 🔜
+## 19 — C++ Refresher and Project Design 🔜
 
 0. Classes, headers, sources
 1. Constructors, destructors, RAII
@@ -287,7 +288,7 @@ Transforms and animations:
 6. Sequence diagram
 7. CMake project skeleton
 
-## 19 — Threads 🔜
+## 20 — Threads 🔜
 
 0. Why threads
 1. The GUI thread
@@ -299,7 +300,7 @@ Transforms and animations:
 7. Updating QML from threads
 8. Common mistakes
 
-## 20 — Network and REST 🔜
+## 21 — Network and REST 🔜
 
 0. HTTP request and response
 1. QNetworkAccessManager
@@ -310,7 +311,7 @@ Transforms and animations:
 6. Passing data to QML
 7. Consuming a real API
 
-## 21 — Storage and SQL 🔜
+## 22 — Storage and SQL 🔜
 
 0. Settings for simple persistence
 1. File I/O
@@ -322,7 +323,7 @@ Transforms and animations:
 7. Full CRUD application
 8. Migrations
 
-## 22 — Internationalization 🔜
+## 23 — Internationalization 🔜
 
 0. i18n vs l10n
 1. qsTr, tr, qsTranslate
@@ -334,7 +335,7 @@ Transforms and animations:
 7. Runtime language switching
 8. RTL considerations
 
-## 23 — Multimedia 🔜
+## 24 — Multimedia 🔜
 
 0. MediaPlayer, AudioOutput, VideoOutput
 1. Local vs streamed media
@@ -342,7 +343,7 @@ Transforms and animations:
 3. Radio and streaming
 4. Camera and capture
 
-## 24 — Build and Deployment 🔜
+## 25 — Build and Deployment 🔜
 
 0. CMake targets
 1. Debug vs Release
@@ -354,28 +355,7 @@ Transforms and animations:
 
 ---
 
-# Part D — Communication
-
-## 25 — QML and C++ Communication 🔜
-
-0. Meta-object system and moc
-1. QObject and Q_OBJECT
-2. QQmlApplicationEngine
-3. QML context and setContextProperty
-4. qmlRegisterType
-5. qmlRegisterSingletonType
-6. QML_ELEMENT, QML_SINGLETON, modules
-7. Q_INVOKABLE and slots
-8. Q_PROPERTY and notify
-9. Signals from C++
-10. C++ models in QML
-11. Data types across the boundary
-12. Architecture: where the bridge belongs
-13. Best practices and pitfalls
-
----
-
-# Part E — Practice
+# Part D — Practice
 
 ## 26 — Projects 🔜
 
@@ -414,50 +394,50 @@ Every lecture from the playlist is assigned to a chapter.
 | 14 | Mini Project 1 | 26 |
 | 15 | Customizing BusyIndicator | 09 |
 | 16 | Customizing CheckBox | 09 |
-| 17 | ListView, ListModel, Delegate | 14 |
-| 18 | TextField & Input | 13 |
+| 17 | ListView, ListModel, Delegate | 15 |
+| 18 | TextField & Input | 14 |
 | 19 | Registration Form (Part 1) | 26 |
 | 20 | Registration Form (Part 2) | 26 |
-| 21 | ContextProperty | 25 |
-| 22 | qmlRegisterType | 25 |
-| 23 | qmlRegisterSingletonType | 25 |
-| 24 | QML_ELEMENT, QML_SINGLETON & Modules | 25 |
+| 21 | ContextProperty | 13 |
+| 22 | qmlRegisterType | 13 |
+| 23 | qmlRegisterSingletonType | 13 |
+| 24 | QML_ELEMENT, QML_SINGLETON & Modules | 13 |
 | 25 | Project — Login Form UI | 26 |
 | 26 | Layouts — RowLayout, ColumnLayout, GridLayout | 08, 11 |
 | 27 | Shapes — Manual Gradient & PathRectangle | 07 |
 | 28 | Shapes — Continued | 07 |
 | 29 | Project — Upload File Form | 26 |
 | 30 | ApplicationWindow | 04 |
-| 31 | Build Static Qt 6+ | 24 |
-| 31.5 | More Explanation on Static Qt | 24 |
-| 32 | Popup and Timer | 15 |
+| 31 | Build Static Qt 6+ | 25 |
+| 31.5 | More Explanation on Static Qt | 25 |
+| 32 | Popup and Timer | 16 |
 | 33 | Todo App (Part 1) | 26 |
-| 34 | ListModel methods & ScrollBar | 14 |
+| 34 | ListModel methods & ScrollBar | 15 |
 | 35 | Todo App (Part 2) | 26 |
-| 36 | Animations (Part 1) | 16 |
-| 37 | Animations (Part 2) | 16 |
-| 38 | Neon Border Animation | 16 |
+| 36 | Animations (Part 1) | 17 |
+| 37 | Animations (Part 2) | 17 |
+| 38 | Neon Border Animation | 17 |
 | 39 | RectangularShadow | 07 |
-| 40 | Tab Navbar Animation | 16 |
-| 41 | BorderButton Animation | 16 |
-| 42 | Circular Progress Animation | 16 |
-| 43 | Ripple Effect Animation | 16 |
+| 40 | Tab Navbar Animation | 17 |
+| 41 | BorderButton Animation | 17 |
+| 42 | Circular Progress Animation | 17 |
+| 43 | Ripple Effect Animation | 17 |
 | 44 | StackView and Page | 10 |
 | 45 | SaaS Dashboard (Part 1) | 26 |
 | 46 | SaaS Dashboard (Part 2) | 26 |
 | 47 | SaaS Dashboard (Part 3) | 26 |
 | 48 | SaaS Dashboard (Part 4) | 26 |
 | 49 | Customizing ComboBox | 09 |
-| 50 | Getting Started with Qt SQL | 21 |
-| 51 | Qt SQL: Fetch and Insert | 21 |
-| 52 | Qt SQL: Update and Delete | 21 |
-| 53 | Qt SQL: CRUD Project (Part 1) | 21 + 26 |
-| 54 | Qt SQL: CRUD Project (Part 2) | 21 + 26 |
+| 50 | Getting Started with Qt SQL | 22 |
+| 51 | Qt SQL: Fetch and Insert | 22 |
+| 52 | Qt SQL: Update and Delete | 22 |
+| 53 | Qt SQL: CRUD Project (Part 1) | 22 + 26 |
+| 54 | Qt SQL: CRUD Project (Part 2) | 22 + 26 |
 | 55 | Navigate between pages | 10 |
-| 56 | Qt Network — Introduction | 20 |
-| 57 | Qt Network — Passing to QML | 20 |
-| 58 | Animated Theme Switch | 16 |
-| 59 | Modal Popups | 15 |
+| 56 | Qt Network — Introduction | 21 |
+| 57 | Qt Network — Passing to QML | 21 |
+| 58 | Animated Theme Switch | 17 |
+| 59 | Modal Popups | 16 |
 
 # Appendix B — Repo folder coverage
 
@@ -475,19 +455,19 @@ Every lecture from the playlist is assigned to a chapter.
 | `05.SyntaxExamples/04.propertyChangeHandlers` | 05 |
 | `06.QML_BasicElements` | 07 |
 | `07.QML_CustomElements` | 07 |
-| `08.Signals_Slots` | 17 |
+| `08.Signals_Slots` | 13 |
 | `09.Positioners` | 08, 11 |
 | `10.QuickControls` | 09 |
-| `11.Dialog` | 15 |
-| `12.ModelView` | 08, 14 |
-| `13.Animation` | 16 |
-| `14.Network` | 02, 20 |
-| `15.Storage` | 21 |
-| `16.Cpp_QML_Communication` | 25 |
-| `17.Translations_Localization` | 22 |
-| `18.Qt_Threads` | 19 |
-| `19.Media_Radio_Player` | 23 |
-| `cppProject` | 18 |
+| `11.Dialog` | 16 |
+| `12.ModelView` | 08, 15 |
+| `13.Animation` | 17 |
+| `14.Network` | 02, 21 |
+| `15.Storage` | 22 |
+| `16.Cpp_QML_Communication` | 13 |
+| `17.Translations_Localization` | 23 |
+| `18.Qt_Threads` | 20 |
+| `19.Media_Radio_Player` | 24 |
+| `cppProject` | 19 |
 
 # Appendix C — Not covered by either reference
 
@@ -510,4 +490,4 @@ Written explainers that cut across chapters rather than belonging to one:
 
 | Index | Topic | Covers | Related chapters |
 |---|---|---|---|
-| 04 | [04.Qml_Build_Pipeline_and_Runtime](04.Qml_Build_Pipeline_and_Runtime/README.md) | Build-time tools (moc, qmlcachegen/qmlsc, qmltc, rcc, compiler, linker) and what the QML Engine + V4 VM do at runtime — with diagrams | 03, 24, 25 |
+| 04 | [04.Qml_Build_Pipeline_and_Runtime](04.Qml_Build_Pipeline_and_Runtime/README.md) | Build-time tools (moc, qmlcachegen/qmlsc, qmltc, rcc, compiler, linker) and what the QML Engine + V4 VM do at runtime — with diagrams | 03, 13, 25 |
