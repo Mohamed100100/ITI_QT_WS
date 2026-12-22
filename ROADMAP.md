@@ -1,6 +1,6 @@
 # Roadmap — Qt 6 Revision Repo
 
-This is the full plan for the revision half of this repository: **27 chapters**, **234 points**, ordered as **frontend → backend → communication**.
+This is the full plan for the revision half of this repository: **27 chapters**, **235 points**, ordered as **frontend → backend → communication**.
 
 It is built from two references:
 
@@ -212,6 +212,7 @@ Transforms and animations:
 3. Data flow and composition — state in the screen, props down, signals up, independent siblings
 4. Theme and style system — `Theme.qml` singleton, semantic tokens, `QT_QML_SINGLETON_TYPE`
 5. Refactoring and shared components — extracting repeated UI, when to split, reuse
+6. Multi-screen app structure — screen inventory (splash, home, info, ...), overlays vs screens, per-screen structure, Audio Player screenshot split into components, `StackView` shell
 
 ## 13 — Forms and Input Controls 🔜
 

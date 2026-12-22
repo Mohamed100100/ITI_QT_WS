@@ -1,12 +1,12 @@
 # 12 — QML Code Organization and Design Structure
 
-> **Goal:** learn how to organize and write QML design code so that screens stay readable and components stay reusable: look at the full view, split it into header / body / bottom bar, give each piece its own QML file, compose them into a screen, compose screens in the app shell, and keep data flow, naming, component APIs, theming and refactoring consistent.
+> **Goal:** learn how to organize and write QML design code so that screens stay readable and components stay reusable: count and name the app's screens first, look at each full view, split it into header / body / bottom bar, give each piece its own QML file, compose them into a screen, compose screens in the app shell, and keep data flow, naming, component APIs, theming and refactoring consistent.
 
 This is chapter **12**, right after [11 — Resizing and Responsive Layouts](../11.Resizing_and_Responsive_Layouts/README.md). Every topic below is an **index entry of its own**: a sub-folder with a focused `README.md` and a complete runnable project in its `example/` sub-folder.
 
 **The one-sentence version:**
 
-> **Start from the full screen, cut it into a few named regions (header, body, bottom bar), put each region in its own QML file with a small API, let the screen compose them and own the shared state, and let the app shell host screens — then repeat the same discipline for folders, naming, theming and shared components.**
+> **Start by counting the screens, then look at each full screen, cut it into a few named regions (header, body, bottom bar), put each region in its own QML file with a small API, let the screen compose them and own the shared state, and let the app shell host every screen — then repeat the same discipline for folders, naming, theming and shared components.**
 
 ---
 
@@ -20,6 +20,7 @@ This is chapter **12**, right after [11 — Resizing and Responsive Layouts](../
 | 04 | **Data Flow and Composition** | [`04.Data_Flow_and_Composition`](04.Data_Flow_and_Composition/README.md) | Single source of truth in the screen, data down via properties, events up via signals, presentational vs stateless control components, siblings never talk directly |
 | 05 | **Theme and Style System** | [`05.Theme_and_Style`](05.Theme_and_Style/README.md) | `Theme.qml` singleton with semantic design tokens, `pragma Singleton` + CMake `QT_QML_SINGLETON_TYPE`, themed components with no raw literals |
 | 06 | **Refactoring and Shared Components** | [`06.Refactoring_and_Shared_Components`](06.Refactoring_and_Shared_Components/README.md) | Spotting copy-pasted UI blocks, extracting `SectionTitle.qml` / `ProductCard.qml`, when to split, and keeping selection state in the screen |
+| 07 | **Multi-Screen App Structure** | [`07.Multi_Screen_App_Structure`](07.Multi_Screen_App_Structure/README.md) | Screen inventory (how many screens: splash, home, info, ...), per-screen structure, overlays vs screens, and the Audio Player screenshot split into components inside a `StackView` shell |
 
 ---
 
@@ -331,11 +332,59 @@ Keep the component dumb: the screen owns `lastChoice` and passes `selected` down
 
 ---
 
+## Screen inventory: count screens, then split each one (Audio Player case study)
+
+Before decomposing a screen, count how many screens the app has and what each one is for. A **screen** is a full navigable page hosted by the app shell; dialogs, popups, menus and error banners are **overlays** and do not enter the count.
+
+The full example is [07 — Multi-Screen App Structure](07.Multi_Screen_App_Structure/README.md). Its inventory is **3 screens**:
+
+| # | Screen | File | Structure | Navigation |
+|---|---|---|---|---|
+| 1 | **Splash** | `screens/SplashScreen.qml` | Single file: logo + title + tagline, progress bar + %, `Skip →`, footer | `StackView.initialItem`; `finished()` → shell `replace`s Home |
+| 2 | **Home** (Audio Player) | `screens/HomeScreen.qml` | `AppHeader` + body (`PlayerArtwork` + `TrackInfo`, `SeekBar`, `TransportControls`, `VolumeControl`) + `StatusBar` | `openInfo()` → shell `push`es Info |
+| 3 | **Info** | `screens/InfoScreen.qml` | `AppHeader` (Back) + 2×2 `InfoCard` grid + `StatusBar` | `back()` → shell `pop`s |
+
+The **Audio Player** screenshot is split into these visible regions → component files:
+
+| Screenshot region | Component |
+|---|---|
+| Window title bar `Audio Player` | `Main.qml` (`Window.title`) |
+| Top app title + `Info` action | `components/AppHeader.qml` |
+| Square headphones/waveform artwork | `components/PlayerArtwork.qml` |
+| `Unknown Title` + artist/meta | `components/TrackInfo.qml` |
+| `00:00` — seek slider — `00:00` | `components/SeekBar.qml` |
+| Blue `Open…`/`Radio` source buttons + circular previous/play/stop/next | `components/TransportControls.qml` |
+| Speaker/volume slider + `60%` | `components/VolumeControl.qml` |
+| Bottom status strip | `components/StatusBar.qml` |
+| Info screen cards (other screen) | `components/InfoCard.qml` |
+
+![Audio Player HomeScreen built from separate component files](07.Multi_Screen_App_Structure/images/home-audio-player.png)
+
+*The captured Audio Player HomeScreen: each visible region is its own file under `components/`, composed by `screens/HomeScreen.qml`.*
+
+Typical extra screens (add only when needed): **Settings**, **Playlist/Queue**, **Favorites**, **About/Licenses**. When adding one, create `screens/<Name>Screen.qml`, add it to `QML_FILES`, and add its navigation rule in `Main.qml`.
+
+The shell stays tiny: `Main.qml` owns the `Window` and `StackView`, with one inline `Component` per screen. Screens emit signals (`finished()`, `openInfo()`, `back()`) and never call `StackView` themselves. The shell reacts: `replace` Splash with Home (so Back never returns to Splash), `push` Info on top of Home, `pop` Info back to Home.
+
+### Organization checklist for a screen in a multi-screen app
+
+1. Add the screen to the inventory: name, file, purpose, structure, entry and exit.
+2. Decide whether it is a screen or an overlay; only screens get `screens/...Screen.qml` entries.
+3. Split the screen into its regions/components; share pieces through `components/`.
+4. Let the screen own its state; children receive props down and emit signals up.
+5. After processing signals from children, the screen emits navigation signals to the shell.
+6. Let `Main.qml` host the screen in the shell (`StackView`/`SwipeView`/`StackLayout`); shell handles `push`/`pop`/`replace`.
+7. List the new screen and its nested files in `QML_FILES`; verify preview and build.
+
+---
+
 ## 6. Common organization mistakes at a glance
 
 | Mistake | Symptom | Fix |
 |---|---|---|
 | One giant `Main.qml` | Hard to read; changing header breaks body | Split by regions (topic 01); keep `Main.qml` as shell |
+| No screen inventory | Screens and overlays get tangled; a splash/info page is bolted on late | Count screens first: splash/home/info/...; overlays are not screens (topic 07) |
+| Splash pushed instead of replaced | Back returns to the finished splash screen | Show Splash as `StackView.initialItem` and `replace` it with Home (topic 07) |
 | Regions reaching into each other | Cross-file ids, `parent.parent`, hidden coupling | Props down, signals up through the screen (topic 04) |
 | No defaults on public properties | `undefined` text or warnings when instantiated bare | Give every public property a default (topic 03) |
 | Exposing internal items in the API | Callers bind to `card.innerLabel.text`; restyling breaks callers | Narrow `property alias` or dedicated properties (topic 03) |
@@ -366,7 +415,7 @@ Every topic folder keeps its notes in `README.md` and its code in an **`example/
     └── BottomBar.qml
 ```
 
-The six examples and their QML source layouts:
+The seven examples and their QML source layouts:
 
 ```text
 12.QML_Code_Organization/
@@ -376,23 +425,27 @@ The six examples and their QML source layouts:
 ├── 03.Component_API/example/               Main, StatusCard
 ├── 04.Data_Flow_and_Composition/example/   Main, CounterScreen, CounterDisplay, CounterControls
 ├── 05.Theme_and_Style/example/             Main, Theme (singleton), ThemedCard, ThemedButton, qmldir (preview)
-└── 06.Refactoring_and_Shared_Components/example/  Main, components/SectionTitle, components/ProductCard
+├── 06.Refactoring_and_Shared_Components/example/  Main, components/SectionTitle, components/ProductCard
+└── 07.Multi_Screen_App_Structure/example/  Main (shell + StackView), Theme (singleton), qmldir (preview),
+                                            screens/{SplashScreen, HomeScreen, InfoScreen},
+                                            components/{AppHeader, PlayerArtwork, TrackInfo, SeekBar,
+                                                        TransportControls, VolumeControl, StatusBar, InfoCard}
 ```
 
 | File (inside `example/`) | Role |
 |---|---|
 | `CMakeLists.txt` | Build script — links `Qt6::Quick`, `Qt6::QuickControls2`, `Qt6::QuickLayouts`; registers all QML files as a QML module (`URI <Topic>Example`) |
 | `main.cpp` | C++ entry point — `QGuiApplication` + `QQmlApplicationEngine::loadFromModule("<Topic>Example", "Main")` (fully commented) |
-| `Main.qml` | App shell — window + hosts the screen (or the example content); every line commented |
+| `Main.qml` | App shell — window + hosts the screen(s)/example content; every line commented |
 | screens / components | The decomposed, reusable QML files — also fully commented; listed in `QML_FILES` |
-| `qmldir` (topic 05 only) | Preview helper declaring `singleton Theme 1.0 Theme.qml`; not listed in `QML_FILES` |
+| `qmldir` (topics 05 and 07) | Preview helper declaring `singleton Theme 1.0 Theme.qml`; not listed in `QML_FILES` |
 
-Shared conventions across the six examples:
+Shared conventions across the seven examples:
 
-- **Dark card UI** (`#12141c` window, `#1c1f2b` cards, `#2f3547` borders, `#7aa2f7` accents) so regions and components are easy to see. Topic 05 moves these values into `Theme.qml` tokens.
-- **Self-contained examples** — no external images, models or C++ classes; each project builds and runs on its own.
-- **Small, visible demos** — each example shows the organization idea directly: one screen split into three regions, two screens sharing components, a card API exercised from `Main.qml`, a counter with one state owner, tokens restyling everything, and six product cards extracted from copied markup.
-- **Interactive where it helps** — Refresh updates the body and bottom bar; Open Settings / Back navigate; clicking cards toggles/reports state; counter buttons mutate one shared count; primary/secondary buttons demonstrate themed states; product cards report selection.
+- **Dark card UI** (`#12141c` window, `#1c1f2b` cards, `#2f3547` borders, `#7aa2f7` accents) so regions and components are easy to see. Topics 05 and 07 move these values into `Theme.qml` tokens.
+- **Self-contained examples** — no external images, models or C++ classes; each project builds and runs on its own. The Audio Player artwork in topic 07 is drawn from rectangles/labels.
+- **Small, visible demos** — each example shows the organization idea directly: one screen split into three regions, two screens sharing components, a card API exercised from `Main.qml`, a counter with one state owner, tokens restyling everything, six product cards extracted from copied markup, and a 3-screen app (Splash → Home Audio Player → Info) hosted by one `StackView`.
+- **Interactive where it helps** — Refresh updates the body and bottom bar; Open Settings / Back navigate; clicking cards toggles/reports state; counter buttons mutate one shared count; primary/secondary buttons demonstrate themed states; product cards report selection; topic 07's player loads demo tracks, seeks, toggles play/stop, adjusts volume, and opens Info/Back.
 - **Verified with Qt 6.10.2** — every example passes `qmllint` with no warnings, builds with CMake/Ninja, and launches cleanly.
 
 ---
@@ -422,6 +475,7 @@ Replace `CMAKE_PREFIX_PATH` with your Qt 6 installation (for example `~/Qt/6.10.
 | `04.Data_Flow_and_Composition` | `appDataFlowCompositionExample` | `DataFlowCompositionExample` |
 | `05.Theme_and_Style` | `appThemeAndStyleExample` | `ThemeAndStyleExample` |
 | `06.Refactoring_and_Shared_Components` | `appRefactoringSharedComponentsExample` | `RefactoringSharedComponentsExample` |
+| `07.Multi_Screen_App_Structure` | `appMultiScreenAppStructureExample` | `MultiScreenAppStructureExample` |
 
 ### Option C — Qt's `qml` runtime (no build, fastest for quick edits)
 
@@ -432,15 +486,17 @@ qml Main.qml
 
 `qml` ships with Qt 6 (in the Qt installation's `bin/` folder). Run it from the `example/` folder:
 
-- Examples with sub-folders (`02` and `06`) rely on their directory imports (`import "screens"`, `import "../components"`, `import "components"`) to resolve the types in source previews.
-- Example `05` relies on the local `qmldir` (`singleton Theme 1.0 Theme.qml`) plus `import "."` in `Main.qml` so the `Theme` singleton resolves without CMake.
-- In the CMake build all listed QML files are embedded in the module and `qt_add_qml_module` generates the module `qmldir` (including `singleton Theme 1.0 Theme.qml` for topic 05).
+- Examples with sub-folders (`02`, `06` and `07`) rely on their directory imports (`import "screens"`, `import "../components"`, `import "components"`, ...) to resolve the types in source previews.
+- Examples `05` and `07` rely on the local `qmldir` (`singleton Theme 1.0 Theme.qml`) plus `import "."` in `Main.qml` so the `Theme` singleton resolves without CMake.
+- In the CMake build all listed QML files are embedded in the module and `qt_add_qml_module` generates the module `qmldir` (including `singleton Theme 1.0 Theme.qml` for topics 05 and 07).
 
 ---
 
 ## 9. Common mistakes across all topics
 
-- ❌ **Putting a whole screen in `Main.qml`.** Keep `Main.qml` as the shell and split the screen into regions (topic 01).
+- ❌ **Starting layout before counting screens.** Write the screen inventory first (splash, home, info, ...); overlays such as dialogs/popups/banners are not screens (topic 07).
+- ❌ **Putting Splash on the stack with `push`.** Use `StackView.initialItem` and `replace` it with Home so Back cannot return to a finished splash (topic 07).
+- ❌ **Putting a whole screen in `Main.qml`.** Keep `Main.qml` as the shell and split the screen into regions (topics 01, 07).
 - ❌ **Splitting at every widget.** Split by meaningful regions first; extract components when a block repeats, has behavior, or a region grows (topics 01, 06).
 - ❌ **Letting regions or siblings reference each other's ids.** Pass data down, emit signals up, let the screen coordinate (topic 04).
 - ❌ **Child mutating a parent-owned input.** It overwrites the caller's binding; emit a signal and let the parent update its state (topics 03, 04, 06).
@@ -460,9 +516,10 @@ qml Main.qml
 
 ## 10. Key takeaways
 
+- **Count the screens before decomposing any of them.** Write a short inventory (splash, home, info, optional extras), keep overlays out of the count, and give every screen one file in `screens/` and a clear structure.
 - **Look at the full view first.** Sketch the big regions (header, body, bottom bar, ...) and give each one a file, a responsibility and a small API.
 - **Decomposition is recursive, with one composer at every level.** Start with flat region files; when a region grows, make it a folder with its own parts and one QML file that combines them (`header/Header.qml` combines `HeaderTitle.qml`, `HeaderSearch.qml`, ...) and let the screen's composer collect the regions. Add folders only as complexity requires.
-- **A screen composes regions; the app shell hosts screens.** `Main.qml` is the shell (`Window` + navigation); the screen file arranges its regions and owns shared state; region files know only themselves.
+- **A screen composes regions; the app shell hosts screens.** `Main.qml` is the shell (`Window` + navigation); the screen file arranges its regions and owns shared state; region files know only themselves. The shell replaces Splash with Home and pushes/pops Info/other screens in response to screen signals.
 - **Every QML file is a type.** Use PascalCase, unique base names, `screens/` for pages and `components/` for shared pieces; list every nested file in `QML_FILES`.
 - **Components expose a small documented API:** properties with defaults, narrow aliases, `readonly` derived values, typed signals for events, functions for commands; keep implementation private.
 - **One-way data flow:** the screen is the single source of truth; data goes down as properties, events go up as signals; siblings never reach into each other.
@@ -475,6 +532,7 @@ qml Main.qml
 ## 11. References
 
 - **Repo reference project:** [`Tasks/Wireless_Control`](../Tasks/Wireless_Control) — app shell `Main.qml` with `StackView`, screen files (`HomeScreen/HomeScreen.qml`, `WifiScreen/WifiScreen.qml`) composing region/button files (`Header.qml`, `Scan_Button.qml`, `Wifi_Button.qml`, ...) and a full `QML_FILES` list.
+- **Multi-screen Audio Player case study:** [07 — Multi-Screen App Structure](07.Multi_Screen_App_Structure/README.md) — the screen inventory, per-screen structure, screenshot region-to-component map and complete example.
 - **GitHub:** [anaskhamees/Qt6_QML](https://github.com/anaskhamees/Qt6_QML) — source exercises for components, signals and layouts.
 - **YouTube:** [Advanced QT QML 6 C++ Playlist — Arnab Jha](https://www.youtube.com/playlist?list=PLwYSFsagcWqD1uVvLB7R6BwHOZQD6Lyz8) — components, layouts and project structure lectures.
 - Qt documentation: [QML Coding Conventions](https://doc.qt.io/qt-6/qml-codingconventions.html) · [QML Object Attributes](https://doc.qt.io/qt-6/qtqml-syntax-objectattributes.html) · [QML Singletons](https://doc.qt.io/qt-6/qml-singleton.html) · [QML Modules](https://doc.qt.io/qt-6/qtqml-modules-topic.html) · [qt_add_qml_module](https://doc.qt.io/qt-6/qt-add-qml-module.html) · [Defining QML Types from QML](https://doc.qt.io/qt-6/qtqml-documents-definetypes.html) · [Property Binding](https://doc.qt.io/qt-6/qtqml-syntax-propertybinding.html) · [Signal and Handler Event System](https://doc.qt.io/qt-6/qtqml-syntax-signals.html).
