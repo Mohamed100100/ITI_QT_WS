@@ -8,6 +8,12 @@ This project is part of [Projects](../README.md).
 
 ---
 
+## Screenshot
+
+![Media Player playing a local audio file](screenshots/media-player.png)
+
+*Audio Player screen during playback: track metadata, elapsed/total time, pause control, volume and status bar.*
+
 ## Overview
 
 Media Player opens with an animated splash screen, then shows the **Audio Player** screen matching the reference design: artwork disc with waveform, “Unknown Title / Unknown Artist / Unknown Type” metadata block, seek bar (`00:00`–`00:00`), **Open…** and **Radio** source buttons, circular Previous / Play-Pause / Stop / Next controls, volume slider (60% by default), and a bottom status bar. The **Info** button opens a read-only screen map.

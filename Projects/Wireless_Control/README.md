@@ -8,6 +8,12 @@ This project is part of [Projects](../README.md).
 
 ---
 
+## Screenshot
+
+![Wireless Control dashboard](screenshots/wireless-control.png)
+
+*Wireless Control home dashboard with Wi-Fi and Bluetooth cards. In the running Linux app the Wi-Fi card is populated from NetworkManager; the screenshot uses generic sample names.*
+
 ## Overview
 
 The app starts with a splash screen and transitions to a dashboard with two large cards: **Wi-Fi** and **Bluetooth**. Each card shows live state, signal/connection info, a switch and a click area that opens its detail screen. The header has an **ℹ** button that opens the About screen.

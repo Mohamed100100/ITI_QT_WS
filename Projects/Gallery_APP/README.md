@@ -8,6 +8,12 @@ This project is part of [Projects](../README.md).
 
 ---
 
+## Screenshot
+
+![Gallery App home dashboard](screenshots/gallery-home.png)
+
+*Gallery App home dashboard with date/time/temperature cards and Gallery/About navigation.*
+
 ## Overview
 
 Gallery App is a desktop QML application that opens with an animated splash screen, automatically transitions to a home dashboard, and lets the user open a horizontally scrolling gallery and an about page. Navigation is managed by a single `StackView` in `Main.qml`; each screen is a separate QML file.

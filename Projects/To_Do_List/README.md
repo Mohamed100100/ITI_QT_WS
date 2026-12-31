@@ -8,6 +8,12 @@ This project is part of [Projects](../README.md).
 
 ---
 
+## Screenshot
+
+![To-Do List main window](screenshots/to-do-list.png)
+
+*To-Do List with starter tasks, completion state, filter counts and the clear-completed action.*
+
 ## Overview
 
 To-Do List is a compact dark-themed desktop app. Type a task in the input field and press **Enter** or **Add**; the task appears in a `ListView` backed by a `ListModel`. Each row has a checkbox, the task text and a delete button. Three filter buttons — **All**, **Active** and **Done** — show the matching subset, and a footer button clears every completed task.

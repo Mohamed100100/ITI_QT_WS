@@ -8,6 +8,12 @@ This project is part of [Projects](../README.md).
 
 ---
 
+## Screenshot
+
+![Calculator screenshot](screenshots/calculator.png)
+
+*Calculator after `3 × 6 = 18`, continuing with `- 3`; the small upper line keeps the previous result.*
+
 ## Overview
 
 Gemy Calculator is a compact calculator window with a dark display and a 4×4 button grid. The user builds an arithmetic expression by pressing number and operator buttons; the expression is shown on the lower line of the display, and the last result stays visible on the upper line.

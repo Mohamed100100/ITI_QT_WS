@@ -8,6 +8,12 @@ This project is part of [Projects](../README.md).
 
 ---
 
+## Screenshot
+
+![Weather App current conditions and five-day forecast](screenshots/weather-app.png)
+
+*Live Open-Meteo data for Cairo: current conditions, detail metrics and five forecast cards.*
+
 ## Overview
 
 Weather App uses the free [Open-Meteo](https://open-meteo.com/) APIs (no API key required) and two asynchronous `XMLHttpRequest` calls:

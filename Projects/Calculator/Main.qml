@@ -94,6 +94,12 @@ Window {
         justEvaluated = true
     }
 
+    // Explicit light background (also makes offscreen/window grabs consistent).
+    Rectangle {
+        anchors.fill: parent
+        color: "#f4f4f5"
+    }
+
     // ================= LAYOUT =================
     ColumnLayout {
         anchors.fill: parent   // Fill the entire window
