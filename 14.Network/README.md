@@ -8,6 +8,10 @@ This is the roadmap's chapter **14 — Network and REST**. It works directly wit
 
 > A Qt Quick app is the frontend; a REST API is the backend door; HTTP is how the request travels; JSON is the shape of the answer; `XMLHttpRequest` sends the request asynchronously; `JSON.parse()` turns the text into objects; and `ListModel` + `ListView` turn those objects into UI rows.
 
+## Overview
+
+![Diagram of Qt Quick Network and REST: a QML frontend sends an HTTP GET /users request to a REST API backend and receives HTTP 200 + JSON, then responseText is parsed with JSON.parse(), extracted from data.users, appended to a ListModel, and rendered as ListView rows.](images/chapter-14-overview.png)
+
 ---
 
 ## Table of contents

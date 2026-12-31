@@ -46,6 +46,8 @@ ListModel.append({ "userdata": firstName + " " + lastName })
 ListView + delegate render the rows automatically
 ```
 
+![Diagram of XMLHttpRequest in QML: a button click calls fetchUsers(), then fetchData(url, callback) sends an HTTP GET to the REST API; the lifecycle moves from OPENED to HEADERS_RECEIVED to LOADING to DONE where status 200 passes responseText to the callback, which runs JSON.parse(), data.users.forEach(), addUserToModel(), and updates ListModel → ListView rows.](images/xmlhttprequest-flow.png)
+
 ---
 
 ## Table of contents

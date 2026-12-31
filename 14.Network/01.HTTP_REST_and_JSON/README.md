@@ -22,6 +22,8 @@ Frontend (QML) ── HTTP request ──► REST API (backend) ──► databa
                     JSON.parse() → ListModel → ListView
 ```
 
+![Diagram of HTTP, REST and JSON: an HTTP GET request to dummyjson.com/users and a 200 OK JSON response, then responseText is parsed with JSON.parse() into a JavaScript object, appended to a ListModel, and displayed as ListView rows.](images/json-to-listview.png)
+
 ---
 
 ## Table of contents
