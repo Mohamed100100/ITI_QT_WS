@@ -1,5 +1,5 @@
 # CMakeLists.txt — build script for the HTTP, REST and JSON example
-# (21.Network_and_REST/01.HTTP_REST_and_JSON/example).
+# (14.Network/01.HTTP_REST_and_JSON/example).
 #
 # Complete, standalone Qt 6 project for this topic:
 #   main.cpp        -> starts QGuiApplication + QQmlApplicationEngine

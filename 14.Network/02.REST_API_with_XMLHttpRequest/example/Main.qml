@@ -1,5 +1,5 @@
 // ============================================================================
-// 21.Network_and_REST / 02.REST_API_with_XMLHttpRequest / example / Main.qml
+// 14.Network / 02.REST_API_with_XMLHttpRequest / example / Main.qml
 // ----------------------------------------------------------------------------
 // Topic : REST API with XMLHttpRequest — pure-QML networking.
 // Goal  : fetch users from a real REST API and render them in QML:
@@ -27,7 +27,7 @@ Window {
     minimumWidth: 760
     minimumHeight: 620
     visible: true
-    title: qsTr("21.02 — REST API with XMLHttpRequest")
+    title: qsTr("14.02 — REST API with XMLHttpRequest")
     color: "#12141c"
 
     // Endpoint documented in the source example. Change the path to try other

@@ -19,8 +19,8 @@ It is built from two references:
 | Part | Chapters | Focus | Status |
 |---|---|---|---|
 | A — Foundations | 00–03 | What Qt is, setup, architecture, first project | ✅ 4 / 4 |
-| B — Frontend and Communication | 04–18 | QML, Qt Quick and the QML↔C++ bridge | ✅ 9 / 15 |
-| C — Backend | 19–25 | C++ and Qt Core, threads, network, SQL, i18n, media, build | ✅ 1 / 7 |
+| B — Frontend and Communication | 04–19 | QML, Qt Quick, network and the QML↔C++ bridge | ✅ 10 / 16 |
+| C — Backend | 20–25 | C++ and Qt Core, threads, SQL, i18n, media, build | 🔜 0 / 6 |
 | D — Practice | 26 | Consolidation projects | 🔜 0 / 1 |
 
 ---
@@ -223,7 +223,20 @@ Transforms and animations:
 3. QML types and singletons — `QML_ELEMENT`, `QML_SINGLETON`, QML modules, `qt_add_qml_module`
 4. Task Manager app — end-to-end `Q_PROPERTY` + `Q_INVOKABLE` + signals + `QVariantList` model
 
-## 14 — Forms and Input Controls 🔜
+## 14 — Network and REST ✅
+
+[Open the chapter →](14.Network/README.md)
+
+0. Frontend, backend and the API bridge
+1. `XMLHttpRequest` lifecycle — `open`, `send`, `readyState`, `onreadystatechange`
+2. HTTP request and response — GET/POST/PUT/DELETE, headers, body, status codes
+3. JSON parsing — objects vs arrays, `JSON.parse` / `JSON.stringify`
+4. REST API basics — resources, endpoints, communication flow
+5. Errors and loading states — status codes, network failure, JSON errors
+6. Passing data to QML — `ListModel.append`, `ListView` delegate
+7. Consuming a real API — `https://dummyjson.com/users` pure-QML app (+ C++ `QNetworkAccessManager` alternative)
+
+## 15 — Forms and Input Controls 🔜
 
 0. Controls vs plain Items
 1. `TextField` and `TextArea`
@@ -233,7 +246,7 @@ Transforms and animations:
 5. Form layouts with layouts and validation
 6. Customizing controls and styles
 
-## 15 — Model / View 🔜
+## 16 — Model / View 🔜
 
 0. Models: ListModel, arrays, C++
 1. ListView, GridView, PathView
@@ -244,7 +257,7 @@ Transforms and animations:
 6. Sections, header, footer
 7. Performance with large models
 
-## 16 — Dialogs and Popups 🔜
+## 17 — Dialogs and Popups 🔜
 
 0. Popup basics
 1. Dialog and MessageDialog
@@ -253,7 +266,7 @@ Transforms and animations:
 4. Modal popups
 5. Custom popup styling
 
-## 17 — Animation 🔜
+## 18 — Animation 🔜
 
 0. Property, Number, Color animations
 1. Easing curves
@@ -264,7 +277,7 @@ Transforms and animations:
 6. Animations in delegates
 7. Effects: neon border, ripple, progress, navbar, theme switch
 
-## 18 — Positioning, Anchors and Implicit Sizing 🔜
+## 19 — Positioning, Anchors and Implicit Sizing 🔜
 
 0. X, Y, Z
 1. Width, height, implicit sizes
@@ -277,7 +290,7 @@ Transforms and animations:
 
 # Part C — Backend (C++)
 
-## 19 — C++ Refresher and Project Design 🔜
+## 20 — C++ Refresher and Project Design 🔜
 
 0. Classes, headers, sources
 1. Constructors, destructors, RAII
@@ -288,7 +301,7 @@ Transforms and animations:
 6. Sequence diagram
 7. CMake project skeleton
 
-## 20 — Threads 🔜
+## 21 — Threads 🔜
 
 0. Why threads
 1. The GUI thread
@@ -299,19 +312,6 @@ Transforms and animations:
 6. Connection types
 7. Updating QML from threads
 8. Common mistakes
-
-## 21 — Network and REST ✅
-
-[Open the chapter →](21.Network_and_REST/README.md)
-
-0. Frontend, backend and the API bridge
-1. `XMLHttpRequest` lifecycle — `open`, `send`, `readyState`, `onreadystatechange`
-2. HTTP request and response — GET/POST/PUT/DELETE, headers, body, status codes
-3. JSON parsing — objects vs arrays, `JSON.parse` / `JSON.stringify`
-4. REST API basics — resources, endpoints, communication flow
-5. Errors and loading states — status codes, network failure, JSON errors
-6. Passing data to QML — `ListModel.append`, `ListView` delegate
-7. Consuming a real API — `https://dummyjson.com/users` pure-QML app (+ C++ `QNetworkAccessManager` alternative)
 
 ## 22 — Storage and SQL 🔜
 
@@ -396,8 +396,8 @@ Every lecture from the playlist is assigned to a chapter.
 | 14 | Mini Project 1 | 26 |
 | 15 | Customizing BusyIndicator | 09 |
 | 16 | Customizing CheckBox | 09 |
-| 17 | ListView, ListModel, Delegate | 15 |
-| 18 | TextField & Input | 14 |
+| 17 | ListView, ListModel, Delegate | 16 |
+| 18 | TextField & Input | 15 |
 | 19 | Registration Form (Part 1) | 26 |
 | 20 | Registration Form (Part 2) | 26 |
 | 21 | ContextProperty | 13 |
@@ -412,18 +412,18 @@ Every lecture from the playlist is assigned to a chapter.
 | 30 | ApplicationWindow | 04 |
 | 31 | Build Static Qt 6+ | 25 |
 | 31.5 | More Explanation on Static Qt | 25 |
-| 32 | Popup and Timer | 16 |
+| 32 | Popup and Timer | 17 |
 | 33 | Todo App (Part 1) | 26 |
-| 34 | ListModel methods & ScrollBar | 15 |
+| 34 | ListModel methods & ScrollBar | 16 |
 | 35 | Todo App (Part 2) | 26 |
-| 36 | Animations (Part 1) | 17 |
-| 37 | Animations (Part 2) | 17 |
-| 38 | Neon Border Animation | 17 |
+| 36 | Animations (Part 1) | 18 |
+| 37 | Animations (Part 2) | 18 |
+| 38 | Neon Border Animation | 18 |
 | 39 | RectangularShadow | 07 |
-| 40 | Tab Navbar Animation | 17 |
-| 41 | BorderButton Animation | 17 |
-| 42 | Circular Progress Animation | 17 |
-| 43 | Ripple Effect Animation | 17 |
+| 40 | Tab Navbar Animation | 18 |
+| 41 | BorderButton Animation | 18 |
+| 42 | Circular Progress Animation | 18 |
+| 43 | Ripple Effect Animation | 18 |
 | 44 | StackView and Page | 10 |
 | 45 | SaaS Dashboard (Part 1) | 26 |
 | 46 | SaaS Dashboard (Part 2) | 26 |
@@ -436,10 +436,10 @@ Every lecture from the playlist is assigned to a chapter.
 | 53 | Qt SQL: CRUD Project (Part 1) | 22 + 26 |
 | 54 | Qt SQL: CRUD Project (Part 2) | 22 + 26 |
 | 55 | Navigate between pages | 10 |
-| 56 | Qt Network — Introduction | 21 |
-| 57 | Qt Network — Passing to QML | 21 |
-| 58 | Animated Theme Switch | 17 |
-| 59 | Modal Popups | 16 |
+| 56 | Qt Network — Introduction | 14 |
+| 57 | Qt Network — Passing to QML | 14 |
+| 58 | Animated Theme Switch | 18 |
+| 59 | Modal Popups | 17 |
 
 # Appendix B — Repo folder coverage
 
@@ -460,16 +460,16 @@ Every lecture from the playlist is assigned to a chapter.
 | `08.Signals_Slots` | 13 |
 | `09.Positioners` | 08, 11 |
 | `10.QuickControls` | 09 |
-| `11.Dialog` | 16 |
-| `12.ModelView` | 08, 15 |
-| `13.Animation` | 17 |
-| `14.Network` | 02, 21 |
+| `11.Dialog` | 17 |
+| `12.ModelView` | 08, 16 |
+| `13.Animation` | 18 |
+| `14.Network` | 02, 14 |
 | `15.Storage` | 22 |
 | `16.Cpp_QML_Communication` | 13 |
 | `17.Translations_Localization` | 23 |
-| `18.Qt_Threads` | 20 |
+| `18.Qt_Threads` | 21 |
 | `19.Media_Radio_Player` | 24 |
-| `cppProject` | 19 |
+| `cppProject` | 20 |
 
 # Appendix C — Not covered by either reference
 

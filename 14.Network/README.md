@@ -1,8 +1,8 @@
-# 21 — Network and REST
+# 14 — Network and REST
 
 > **Goal:** understand how a Qt Quick frontend talks to a backend over HTTP: the frontend/backend/API bridge, JSON data, HTTP requests and responses, REST basics, status codes, and a complete pure-QML example that fetches users with `XMLHttpRequest`, parses JSON with `JSON.parse()`, and displays them in a `ListView`.
 
-This is the roadmap's chapter **21 — Network and REST**. It works directly with [02 — Frontend and Backend](../02.Frontend_Backend/README.md): that chapter explains *why* frontend and backend are separate; this chapter shows the **actual wire between them** and builds a working client. Every topic below is an **index entry of its own**: a sub-folder with a focused `README.md` and a complete runnable project in its `example/` sub-folder.
+This is the roadmap's chapter **14 — Network and REST**. It works directly with [02 — Frontend and Backend](../02.Frontend_Backend/README.md): that chapter explains *why* frontend and backend are separate; this chapter shows the **actual wire between them** and builds a working client. Every topic below is an **index entry of its own**: a sub-folder with a focused `README.md` and a complete runnable project in its `example/` sub-folder.
 
 **The one-sentence version:**
 
@@ -243,7 +243,7 @@ The second example copies the OnSession/reference workflow into a complete runna
 ## 5. How the examples are built
 
 ```text
-21.Network_and_REST/
+14.Network/
 ├── README.md
 ├── 01.HTTP_REST_and_JSON/
 │   ├── README.md
@@ -266,7 +266,7 @@ Neither CMake project links `Qt6::Network`: the pure-QML `XMLHttpRequest` object
 From the repo root:
 
 ```bash
-cmake -S 21.Network_and_REST/02.REST_API_with_XMLHttpRequest/example \
+cmake -S 14.Network/02.REST_API_with_XMLHttpRequest/example \
       -B /tmp/build-rest-users \
       -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/gcc_64
 cmake --build /tmp/build-rest-users

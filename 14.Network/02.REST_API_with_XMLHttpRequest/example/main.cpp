@@ -1,5 +1,5 @@
 // main.cpp — C++ entry point for the REST API with XMLHttpRequest example
-// (21.Network_and_REST/02.REST_API_with_XMLHttpRequest/example).
+// (14.Network/02.REST_API_with_XMLHttpRequest/example).
 //
 // This file only starts the application and hands control to the QML engine.
 // The XHR request, JSON parsing and ListModel/ListView UI live in Main.qml.

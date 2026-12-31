@@ -6,7 +6,7 @@
 
 > A Qt Quick app is the frontend, an API on a server is the backend, HTTP carries the request and response between them, JSON is the text inside the response, and in QML `JSON.parse()` turns that text into JavaScript values that `ListModel` and `ListView` can display.
 
-This topic is the first topic of [chapter 21 — Network and REST](../README.md).
+This topic is the first topic of [chapter 14 — Network and REST](../README.md).
 
 ---
 
@@ -455,7 +455,7 @@ This topic's runnable example is **`JsonParsingExample`**. It contains a sample 
 ### Build and run
 
 ```bash
-cmake -S 21.Network_and_REST/01.HTTP_REST_and_JSON/example \
+cmake -S 14.Network/01.HTTP_REST_and_JSON/example \
       -B /tmp/build-http-rest-json \
       -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/gcc_64
 cmake --build /tmp/build-http-rest-json
@@ -621,5 +621,5 @@ No. `XMLHttpRequest` is available directly in QML for this pure-QML lesson. C++ 
 
 ---
 
-**Previous topic:** — (first topic of chapter 21)  
+**Previous topic:** — (first topic of chapter 14)  
 **Next topic:** [02 — REST API with XMLHttpRequest](../02.REST_API_with_XMLHttpRequest/README.md)

@@ -1,5 +1,5 @@
 # CMakeLists.txt — build script for the REST API with XMLHttpRequest example
-# (21.Network_and_REST/02.REST_API_with_XMLHttpRequest/example).
+# (14.Network/02.REST_API_with_XMLHttpRequest/example).
 #
 # Complete, standalone Qt 6 project for this topic:
 #   main.cpp        -> starts QGuiApplication + QQmlApplicationEngine

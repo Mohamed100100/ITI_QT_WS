@@ -1,5 +1,5 @@
 // main.cpp — C++ entry point for the HTTP, REST and JSON example
-// (21.Network_and_REST/01.HTTP_REST_and_JSON/example).
+// (14.Network/01.HTTP_REST_and_JSON/example).
 //
 // This file only starts the application and hands control to the QML engine.
 // JSON parsing and the ListModel/ListView demo live in Main.qml.

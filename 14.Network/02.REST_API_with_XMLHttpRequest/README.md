@@ -6,7 +6,7 @@
 
 > Clicking a button calls `fetchUsers()`, which clears the model and asks the generic `fetchData(url, callback)` helper to send an HTTP `GET`; when `readyState` reaches `DONE` and `status` is `200`, the callback parses `responseText`, loops over `data.users`, appends full names to the `ListModel`, and the `ListView` updates automatically.
 
-This topic is part of [chapter 21 — Network and REST](../README.md).
+This topic is part of [chapter 14 — Network and REST](../README.md).
 
 ---
 
@@ -554,7 +554,7 @@ The runnable example is **`RestUsersExample`** — a complete Qt 6 Quick project
 ### Build and run
 
 ```bash
-cmake -S 21.Network_and_REST/02.REST_API_with_XMLHttpRequest/example \
+cmake -S 14.Network/02.REST_API_with_XMLHttpRequest/example \
       -B /tmp/build-rest-users \
       -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/gcc_64
 cmake --build /tmp/build-rest-users
@@ -791,9 +791,9 @@ The example's API returns `200 OK` for a successful `GET`. Other successful endp
 `fetchData(url, callback)` is generic HTTP transport — it knows nothing about users. `fetchUsers()` knows the endpoint URL and the JSON shape (`data.users`, `firstName`, `lastName`) and turns the response into model rows. Keeping them separate lets you reuse `fetchData()` for other endpoints.
 
 **Q: Which topic should I read next?**
-This is the last topic of chapter 21. The next step in a larger app is moving networking into the C++ backend (`QNetworkAccessManager` + `QJsonDocument`) and exposing results through `Q_PROPERTY` / signals — see the [chapter overview](../README.md#6-pure-qml-xmlhttprequest-vs-c-qnetworkaccessmanager) and [chapter 13 — QML and C++ Communication](../../13.QML_CPP_Communication/README.md).
+This is the last topic of chapter 14. The next step in a larger app is moving networking into the C++ backend (`QNetworkAccessManager` + `QJsonDocument`) and exposing results through `Q_PROPERTY` / signals — see the [chapter overview](../README.md#6-pure-qml-xmlhttprequest-vs-c-qnetworkaccessmanager) and [chapter 13 — QML and C++ Communication](../../13.QML_CPP_Communication/README.md).
 
 ---
 
 **Previous topic:** [01 — HTTP, REST and JSON](../01.HTTP_REST_and_JSON/README.md)  
-**Next topic:** — (last topic of chapter 21)
+**Next topic:** — (last topic of chapter 14)

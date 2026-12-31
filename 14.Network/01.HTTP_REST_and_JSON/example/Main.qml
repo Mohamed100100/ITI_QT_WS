@@ -1,5 +1,5 @@
 // ============================================================================
-// 21.Network_and_REST / 01.HTTP_REST_and_JSON / example / Main.qml
+// 14.Network / 01.HTTP_REST_and_JSON / example / Main.qml
 // ----------------------------------------------------------------------------
 // Topic : HTTP, REST and JSON — the data formats behind network requests.
 // Goal  : understand JSON before adding real networking:
@@ -26,7 +26,7 @@ Window {
     minimumWidth: 760
     minimumHeight: 600
     visible: true
-    title: qsTr("21.01 — HTTP, REST and JSON")
+    title: qsTr("14.01 — HTTP, REST and JSON")
     color: "#12141c"
 
     // A small JSON response in the same shape as https://dummyjson.com/users:
