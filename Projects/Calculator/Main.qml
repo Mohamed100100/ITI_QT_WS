@@ -16,6 +16,84 @@ Window {
     // Stores the last calculation result
     property string result     : "0"
 
+    // True immediately after "="; the next operator continues from result,
+    // while the next digit starts a fresh expression.
+    property bool justEvaluated: false
+
+    // ================= CALCULATOR LOGIC =================
+    function isOperator(character) {
+        return character === "+" || character === "-"
+            || character === "*" || character === "/"
+    }
+
+    function isNumericResult(value) {
+        return value !== "" && value !== "Error"
+            && value !== "undefined" && value !== "NaN"
+            && value !== "Infinity" && !isNaN(Number(value))
+    }
+
+    function appendDigit(digit) {
+        if (justEvaluated) {
+            inputNumber = digit
+            justEvaluated = false
+        } else {
+            inputNumber += digit
+        }
+    }
+
+    function appendOperator(operatorSymbol) {
+        // Continue from the answer after "=": 5*5 = 25, then +3 = 28.
+        if (justEvaluated) {
+            inputNumber = result + operatorSymbol
+            justEvaluated = false
+            return
+        }
+
+        // Pressing an operator first starts from the previous answer (or 0).
+        if (inputNumber.length === 0) {
+            inputNumber = (isNumericResult(result) ? result : "0") + operatorSymbol
+            return
+        }
+
+        var lastCharacter = inputNumber.charAt(inputNumber.length - 1)
+        if (isOperator(lastCharacter)) {
+            // Replace a trailing operator instead of building "5++".
+            inputNumber = inputNumber.slice(0, -1) + operatorSymbol
+        } else {
+            inputNumber += operatorSymbol
+        }
+    }
+
+    function clearAll() {
+        inputNumber = ""
+        result = "0"
+        justEvaluated = false
+    }
+
+    function calculate() {
+        var expression = inputNumber.trim()
+
+        // If the user presses "=" after an operator, evaluate the left side.
+        while (expression.length > 0
+               && isOperator(expression.charAt(expression.length - 1))) {
+            expression = expression.slice(0, -1)
+        }
+
+        if (expression.length === 0)
+            return
+
+        var value = backend.processExpression(expression)
+        if (!isNumericResult(value)) {
+            result = "Error"
+            justEvaluated = false
+            return
+        }
+
+        result = value
+        inputNumber = ""
+        justEvaluated = true
+    }
+
     // ================= LAYOUT =================
     ColumnLayout {
         anchors.fill: parent   // Fill the entire window
@@ -74,37 +152,34 @@ Window {
             columnSpacing: 30         // Space between columns
 
             // ---------------- ROW 1 ----------------
-            MButton { btnText: "7"; onBtnClicked: inputNumber += "7" }  // Append 7 to input
-            MButton { btnText: "8"; onBtnClicked: inputNumber += "8" }  // Append 8 to input
-            MButton { btnText: "9"; onBtnClicked: inputNumber += "9" }  // Append 9 to input
-            MButton { btnText: "/"; onBtnClicked: inputNumber += "/" }  // Append division operator
+            MButton { btnText: "7"; onBtnClicked: appendDigit("7") }
+            MButton { btnText: "8"; onBtnClicked: appendDigit("8") }
+            MButton { btnText: "9"; onBtnClicked: appendDigit("9") }
+            MButton { btnText: "/"; onBtnClicked: appendOperator("/") }
 
             // ---------------- ROW 2 ----------------
-            MButton { btnText: "4"; onBtnClicked: inputNumber += "4" }
-            MButton { btnText: "5"; onBtnClicked: inputNumber += "5" }
-            MButton { btnText: "6"; onBtnClicked: inputNumber += "6" }
-            MButton { btnText: "*"; onBtnClicked: inputNumber += "*" }  // Append multiplication operator
+            MButton { btnText: "4"; onBtnClicked: appendDigit("4") }
+            MButton { btnText: "5"; onBtnClicked: appendDigit("5") }
+            MButton { btnText: "6"; onBtnClicked: appendDigit("6") }
+            MButton { btnText: "*"; onBtnClicked: appendOperator("*") }
 
             // ---------------- ROW 3 ----------------
-            MButton { btnText: "1"; onBtnClicked: inputNumber += "1" }
-            MButton { btnText: "2"; onBtnClicked: inputNumber += "2" }
-            MButton { btnText: "3"; onBtnClicked: inputNumber += "3" }
-            MButton { btnText: "-"; onBtnClicked: inputNumber += "-" }  // Append subtraction operator
+            MButton { btnText: "1"; onBtnClicked: appendDigit("1") }
+            MButton { btnText: "2"; onBtnClicked: appendDigit("2") }
+            MButton { btnText: "3"; onBtnClicked: appendDigit("3") }
+            MButton { btnText: "-"; onBtnClicked: appendOperator("-") }
 
             // ---------------- ROW 4 ----------------
-            MButton { btnText: "0"; onBtnClicked: inputNumber += "0" }
+            MButton { btnText: "0"; onBtnClicked: appendDigit("0") }
 
-            // Clear button: clears input and result
-            MButton { btnText: "C"; onBtnClicked: { inputNumber = ""; result = "0" } }
+            // Clear button: clears input, result and chaining state
+            MButton { btnText: "C"; onBtnClicked: clearAll() }
 
-            // Equals button: sends input to backend, gets result, clears input
-            MButton { btnText: "="; onBtnClicked: {
-                result = backend.processExpression(inputNumber);  // Call C++ backend
-                inputNumber = ""                                  // Clear input
-            } }
+            // Equals button: evaluates the current expression
+            MButton { btnText: "="; onBtnClicked: calculate() }
 
-            // Plus button: append plus operator
-            MButton { btnText: "+"; onBtnClicked: inputNumber += "+" }
+            // Plus button: starts from the previous answer when appropriate
+            MButton { btnText: "+"; onBtnClicked: appendOperator("+") }
         }
     }
 }

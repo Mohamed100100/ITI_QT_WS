@@ -32,10 +32,12 @@ The QML side (`Main.qml`) owns the UI state (`inputNumber`, `result`) and the cu
 ## Features
 
 - **Basic arithmetic:** `+`, `-`, `*`, `/`, using JavaScript precedence when evaluated.
+- **Answer chaining:** after `=`, pressing an operator continues from the answer (`5*5 = 25`, then `+3 = 28`); pressing a digit starts a new expression.
+- **Operator cleanup:** pressing another operator replaces the trailing operator instead of creating expressions such as `5++`.
 - **Dual-line display:** previous result at the top, current expression at the bottom.
 - **Button grid:** `7 8 9 /`, `4 5 6 *`, `1 2 3 -`, `0 C = +`.
-- **Clear (`C`):** resets both `inputNumber` and `result`.
-- **Evaluate (`=`):** sends the expression to the C++ backend, stores the returned result, and clears the input for the next calculation.
+- **Clear (`C`):** resets `inputNumber`, `result` and the chaining state.
+- **Evaluate (`=`):** sends the expression to the C++ backend, stores the returned result, clears the input and marks the answer ready for chaining.
 - **Custom `MButton` component:** reusable button with `btnText` alias, `btnClicked` signal, hover/press colours, hover scale (`1.05`) and smooth `Behavior` animations.
 - **C++ backend:** `CalculatorBackend::processExpression()` is `Q_INVOKABLE` and exposed through `QQmlContext::setContextProperty("backend", &backend)`.
 - **Fixed presentation:** 300×420 `Window`, dark display rectangle, 4-column `GridLayout` keypad.
@@ -87,19 +89,43 @@ QString CalculatorBackend::processExpression(QString expr)
 
 | Property | Initial value | Role |
 |---|---|---|
-| `inputNumber` | `""` | Current expression shown on the big lower line; each numeric/operator button appends to it |
-| `result` | `"0"` | Last evaluated value shown on the small upper line |
+| `inputNumber` | `""` | Current expression shown on the big lower line |
+| `result` | `"0"` | Last evaluated value shown on the small upper line and used for operator chaining |
+| `justEvaluated` | `false` | Whether the last action was `=`; controls whether the next digit starts fresh and the next operator continues from `result` |
 
-Each `MButton` appends to `inputNumber`, except:
+Button clicks go through small helper functions instead of appending directly:
 
 ```qml
-MButton { btnText: "C"; onBtnClicked: { inputNumber = ""; result = "0" } }
+function appendDigit(digit) {
+    if (justEvaluated) {
+        inputNumber = digit
+        justEvaluated = false
+    } else {
+        inputNumber += digit
+    }
+}
 
-MButton { btnText: "="; onBtnClicked: {
-    result = backend.processExpression(inputNumber)
-    inputNumber = ""
-} }
+function appendOperator(operatorSymbol) {
+    if (justEvaluated) {
+        inputNumber = result + operatorSymbol   // 25 then +  -> 25+
+        justEvaluated = false
+        return
+    }
+
+    if (inputNumber.length === 0) {
+        inputNumber = result + operatorSymbol   // operator first -> continue from 0/result
+        return
+    }
+
+    var lastCharacter = inputNumber.charAt(inputNumber.length - 1)
+    if (isOperator(lastCharacter))
+        inputNumber = inputNumber.slice(0, -1) + operatorSymbol
+    else
+        inputNumber += operatorSymbol
+}
 ```
+
+`calculate()` strips a trailing operator before sending the expression to C++, validates the returned value, stores it in `result`, clears `inputNumber`, and sets `justEvaluated = true`.
 
 ### 4. Custom button component (`MButton.qml`)
 
@@ -119,8 +145,12 @@ Press "3"       → inputNumber = "7+3"
 Press "*"       → inputNumber = "7+3*"
 Press "2"       → inputNumber = "7+3*2"
 Press "="       → backend.processExpression("7+3*2") → result = "13"
-                inputNumber cleared, result "13" remains above the display
-Press "C"       → inputNumber = "", result = "0"
+                inputNumber cleared, justEvaluated = true
+Press "+"       → inputNumber = "13+" (continue from the answer)
+Press "2"       → inputNumber = "13+2"
+Press "="       → result = "15"
+Press "9"       → inputNumber = "9" (a digit after "=" starts a new expression)
+Press "C"       → inputNumber = "", result = "0", justEvaluated = false
 ```
 
 ---
@@ -154,7 +184,7 @@ Using a Makefile generator instead of Ninja works too — omit `-G Ninja`. You c
 | `main.cpp` | `CalculatorBackend backend;`, `setContextProperty("backend", &backend)`, `engine.loadFromModule("Calculator", "Main")` |
 | `calculatorbackend.hpp` | `Q_OBJECT`, `Q_INVOKABLE QString processExpression(QString expr)` |
 | `calculatorbackend.cpp` | `QJSEngine engine; engine.evaluate(expr); result.toString()` |
-| `Main.qml` | `inputNumber` / `result` properties, `GridLayout` with `columns: 4`, button handlers |
+| `Main.qml` | `inputNumber` / `result` / `justEvaluated` state, digit/operator/clear/evaluate helpers, `GridLayout` with `columns: 4` |
 | `MButton.qml` | `btnClicked` signal, `btnText` alias, `MouseArea` hover/press states, `SpringAnimation` |
 | `CMakeLists.txt` | `qt_add_executable(appCalculator main.cpp)`, `qt_add_qml_module(appCalculator URI Calculator ...)` |
 
@@ -163,7 +193,7 @@ Using a Makefile generator instead of Ninja works too — omit `-G Ninja`. You c
 ## Notes and limitations
 
 - **Not a full expression parser.** `QJSEngine::evaluate()` evaluates JavaScript; it is fine for this keypad's digits/operators but is not a secure or strict arithmetic validator for arbitrary user input.
-- **No error handling for invalid expressions.** Pressing `=` on an incomplete expression (such as `5+`) or appending an operator twice produces whatever `QJSEngine` returns (for example an error string or `undefined`). Validate or wrap expressions if extending the calculator.
+- **Basic error handling only.** A trailing operator is removed before evaluation, repeated trailing operators are replaced while typing, and non-numeric backend output changes the display to `Error`. More advanced recovery (backspace, editing the expression, or a dedicated error state) is not implemented.
 - **No decimal point, parentheses, backspace, keyboard input, history, or sign toggle** yet — only the buttons shown in the grid.
 - **Operator behaviour follows JavaScript precedence:** `2+3*4` returns `14`, not `20`.
 - **Debug output:** `calculatorbackend.cpp` prints the expression and result to stdout with `std::cout`; remove that for a production app.
