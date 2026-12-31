@@ -28,7 +28,7 @@ This topic is part of [chapter 12 — QML Code Organization and Design Structure
 
 Most QML projects start as one `Main.qml` that grows to hundreds of lines: a title bar, some cards, a status strip and a few buttons all mixed together. Reading it becomes hard because visual layout, styling and behavior are interleaved, and changing one region risks breaking another.
 
-**Screen decomposition** is the habit of looking at the finished screen first, then cutting it into a few large, obvious regions. The workflow — the same one used in `Tasks/Wireless_Control` — is:
+**Screen decomposition** is the habit of looking at the finished screen first, then cutting it into a few large, obvious regions. The workflow — the same one used in `Projects/Wireless_Control` — is:
 
 1. **Look at the full view.** Describe the screen in one sentence: *"a top bar with title + refresh, a body with cards, and a bottom status bar"*.
 2. **Draw the boxes.** Sketch the regions on paper or in comments:
@@ -44,7 +44,7 @@ Most QML projects start as one `Main.qml` that grows to hundreds of lines: a tit
 3. **Create one QML file per box.** `AppHeader.qml`, `DashboardBody.qml`, `BottomBar.qml`. Each file draws *only* its own region.
 4. **Give each file a small public API.** Header takes `title`/`subtitle` and emits `refreshClicked()`; body takes `refreshCount`; bottom bar takes `statusText`. Everything else (colors, margins, inner layout) stays private.
 5. **Create the screen file.** `DashboardScreen.qml` composes the three pieces in a `ColumnLayout` and owns the state shared between them (`refreshCount`).
-6. **Let the app shell host the screen.** `Main.qml` only creates the `Window` and places `DashboardScreen { anchors.fill: parent }`. In a bigger app with several screens, the shell (`StackView`/`TabBar`) lives in `Main.qml` and pushes screen files like `DashboardScreen.qml`, exactly like `Tasks/Wireless_Control/Main.qml` hosts a `StackView` with `Splash` and `Home`, and `WifiScreen/WifiScreen.qml` composes `Header`, `Scan_Button` and the Wi-Fi list.
+6. **Let the app shell host the screen.** `Main.qml` only creates the `Window` and places `DashboardScreen { anchors.fill: parent }`. In a bigger app with several screens, the shell (`StackView`/`TabBar`) lives in `Main.qml` and pushes screen files like `DashboardScreen.qml`, exactly like `Projects/Wireless_Control/Main.qml` hosts a `StackView` with `Splash` and `Home`, and `WifiScreen/WifiScreen.qml` composes `Header`, `Scan_Button` and the Wi-Fi list.
 
 ### Why split a screen at all?
 
@@ -246,7 +246,7 @@ Window (Main.qml)
 5. **Screen** → `DashboardScreen.qml`: a `ColumnLayout` with header, body, bottom bar; owns `refreshCount` and wires the header signal to that state.
 6. **Shell** → `Main.qml`: `Window` with title, size limits, dark background, and one `DashboardScreen` filling it.
 
-The screen file is 70 lines, and each region file is self-contained. If the app gained a second screen, `Main.qml` would hold a `StackView` and push `DashboardScreen` just like `Tasks/Wireless_Control/Main.qml` does with its screens.
+The screen file is 70 lines, and each region file is self-contained. If the app gained a second screen, `Main.qml` would hold a `StackView` and push `DashboardScreen` just like `Projects/Wireless_Control/Main.qml` does with its screens.
 
 ---
 
@@ -803,7 +803,7 @@ Rectangle {
 | **Why use `implicitHeight` instead of `height`?** | Layouts read implicit sizes as preferred sizes; setting `height` directly would be overwritten by the layout anyway and hides the natural size from the API. |
 | **Do I need a separate file for every region?** | Split when a region is meaningful and its file would otherwise mix concerns. Three to five big regions per screen is a good starting point; split a region further only when it grows. |
 | **What if the body has many repeated cards?** | Extract a single card component (`StatCard.qml`) and repeat it with a `Repeater` or explicit instances. That is the same decomposition applied one level deeper. |
-| **How does this relate to `Tasks/Wireless_Control`?** | `Main.qml` hosts a `StackView`; each screen file (`HomeScreen.qml`, `WifiScreen.qml`) composes region/button files (`Header.qml`, `Scan_Button.qml`). This example is the minimal version of that structure: one screen with header, body and bottom bar. |
+| **How does this relate to `Projects/Wireless_Control`?** | `Main.qml` hosts a `StackView`; each screen file (`HomeScreen.qml`, `WifiScreen.qml`) composes region/button files (`Header.qml`, `Scan_Button.qml`). This example is the minimal version of that structure: one screen with header, body and bottom bar. |
 | **What if a region has several parts of its own?** | Turn that region into a folder with one combining QML file and split parts inside (e.g. `header/Header.qml` combining `HeaderTitle.qml`, `HeaderSearch.qml`, `HeaderActions.qml`), and let the screen composer use only `Header { }`. Folders can nest as deep as needed, always with one combining QML per folder. |
 
 ---

@@ -1,6 +1,6 @@
 # ITI_QT_WS
 
-Qt 6 learning workspace: revision notes, practice sessions, and tasks.
+Qt 6 learning workspace: revision notes, practice sessions, and projects.
 
 ## Qt 6 revision
 
@@ -33,9 +33,9 @@ The full plan — 27 chapters, 219 points — is in [ROADMAP.md](ROADMAP.md).
 | C — Backend | 20–25 | C++ and Qt Core, threads, SQL, i18n, media, build |
 | D — Practice | 26 | Consolidation projects |
 
-## Practice work
+## Projects
 
-- [Tasks](Tasks) — Calculator and Gallery applications
+- [Projects](Projects/README.md) — complete Qt Quick applications: [Calculator](Projects/Calculator/README.md), [Gallery App](Projects/Gallery_APP/README.md), and Wireless Control
 
 ## References
 

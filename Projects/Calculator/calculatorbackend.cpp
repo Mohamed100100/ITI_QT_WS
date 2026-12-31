@@ -2,11 +2,13 @@
 #include <QJSEngine>
 #include "iostream"
 
+// constructor for the CalculatorBackend class, it takes an optional parent QObject pointer and initializes the base class with it
 CalculatorBackend::CalculatorBackend(QObject *parent)
     : QObject(parent)
 {
 }
 
+// this method takes a QString representing a mathematical expression, evaluates it using a JavaScript engine, and returns the result as a QString
 QString CalculatorBackend::processExpression(QString expr)
 {
     // this class provides a JavaScript engine that can evaluate JavaScript code

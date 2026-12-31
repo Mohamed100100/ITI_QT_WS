@@ -36,7 +36,7 @@ When you write a quick demo, everything tends to end up in one `Main.qml`: the t
 
 Organized QML is not about ceremony or dozens of tiny files. It is about making **structure and ownership visible**: each file has one job, each component has a small public API, state lives in one place, and data flows in one direction.
 
-A real example is in this repo: [`Tasks/Wireless_Control`](../Tasks/Wireless_Control). Its `Main.qml` is an app shell with a `StackView`; each screen (`HomeScreen/HomeScreen.qml`, `WifiScreen/WifiScreen.qml`) composes smaller files (`Header.qml`, `Scan_Button.qml`, `Wifi_Button.qml`, ...). Every screen was first seen as a full view, then split into regions and buttons, and finally assembled. This chapter teaches the same workflow in small, focused examples.
+A real example is in this repo: [`Projects/Wireless_Control`](../Projects/Wireless_Control). Its `Main.qml` is an app shell with a `StackView`; each screen (`HomeScreen/HomeScreen.qml`, `WifiScreen/WifiScreen.qml`) composes smaller files (`Header.qml`, `Scan_Button.qml`, `Wifi_Button.qml`, ...). Every screen was first seen as a full view, then split into regions and buttons, and finally assembled. This chapter teaches the same workflow in small, focused examples.
 
 ### The workflow in one picture
 
@@ -531,7 +531,7 @@ qml Main.qml
 
 ## 11. References
 
-- **Repo reference project:** [`Tasks/Wireless_Control`](../Tasks/Wireless_Control) — app shell `Main.qml` with `StackView`, screen files (`HomeScreen/HomeScreen.qml`, `WifiScreen/WifiScreen.qml`) composing region/button files (`Header.qml`, `Scan_Button.qml`, `Wifi_Button.qml`, ...) and a full `QML_FILES` list.
+- **Repo reference project:** [`Projects/Wireless_Control`](../Projects/Wireless_Control) — app shell `Main.qml` with `StackView`, screen files (`HomeScreen/HomeScreen.qml`, `WifiScreen/WifiScreen.qml`) composing region/button files (`Header.qml`, `Scan_Button.qml`, `Wifi_Button.qml`, ...) and a full `QML_FILES` list.
 - **Multi-screen Audio Player case study:** [07 — Multi-Screen App Structure](07.Multi_Screen_App_Structure/README.md) — the screen inventory, per-screen structure, screenshot region-to-component map and complete example.
 - **GitHub:** [anaskhamees/Qt6_QML](https://github.com/anaskhamees/Qt6_QML) — source exercises for components, signals and layouts.
 - **YouTube:** [Advanced QT QML 6 C++ Playlist — Arnab Jha](https://www.youtube.com/playlist?list=PLwYSFsagcWqD1uVvLB7R6BwHOZQD6Lyz8) — components, layouts and project structure lectures.

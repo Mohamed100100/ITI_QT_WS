@@ -28,6 +28,8 @@ qt_add_qml_module(appGallery_APP
         Splash.qml
         HomeScreen.qml
         QML_FILES Gallery.qml
+        RESOURCES
+        QML_FILES About.qml
 )
 
 set_target_properties(appGallery_APP PROPERTIES

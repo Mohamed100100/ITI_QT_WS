@@ -310,7 +310,7 @@ Rectangle {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     console.log("About clicked!")
-                    // stackView.push(Qt.createComponent("About.qml"))
+                    stackView.push(Qt.createComponent("About.qml"))
                 }
             }
         }
