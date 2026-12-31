@@ -1,64 +1,78 @@
 # 02 — Context Property and Invokable
 
-> **Goal:** expose an existing C++ `QObject` to QML with `QQmlContext::setContextProperty()`, call its methods from QML using `Q_INVOKABLE` and `public slots`, and receive a C++ signal in QML with `Connections`.
-
-**The one-sentence version:**
-
-> `engine.rootContext()->setContextProperty("backend", &backend)` publishes a C++ object under a QML name, after which QML can call any method marked `Q_INVOKABLE` or declared as a `public slot`, and react to signals the object emits.
+> **Goal:** Expose a C++ object to QML using `setContextProperty`, make its methods callable via `Q_INVOKABLE` and `public slots`, and handle object lifetime correctly.
 
 This topic is part of [chapter 13 — QML and C++ Communication](../README.md).
 
 ---
 
-## Table of contents
+## Summary
 
-1. [What it is](#1-what-it-is)
-2. [Key properties and API](#2-key-properties-and-api)
-3. [Signals, methods and handlers](#3-signals-methods-and-handlers)
-4. [How the example is built](#4-how-the-example-is-built)
-5. [Example in this folder](#5-example-in-this-folder)
-6. [Line by line](#6-line-by-line)
-7. [Common mistakes](#7-common-mistakes)
-8. [Exercise](#8-exercise)
-9. [Quick Q&A](#9-quick-qa)
+A **context property** injects an existing C++ `QObject` into QML's root context under a string name (`backend`), making it visible to every QML file loaded by that engine. QML can call methods marked `Q_INVOKABLE` or declared under `public slots:`, pass arguments and receive return values through automatic Qt/JS type conversion, and observe C++ signals with `Connections`. The C++ object stays owned by C++ and must outlive the engine. For type-safe, module-scoped registration, prefer `QML_ELEMENT` / `QML_SINGLETON` (topic 04).
+
+```text
+┌─────────────────────── main.cpp (C++) ───────────────────────┐
+│ Backend backend;                     ← created first         │
+│ QQmlApplicationEngine engine;                                │
+│ engine.rootContext()                                         │
+│     ->setContextProperty("backend", &backend);               │
+└──────────────────────────────┬───────────────────────────────┘
+                               │ injects object under a string name
+                               ▼
+┌────────────────────── QML root context ──────────────────────┐
+│ "backend" → Backend*        visible to every QML file        │
+│                                                              │
+│ backend.greet("Sara")  ← Q_INVOKABLE returns string          │
+│ backend.add(2, 3)      ← Q_INVOKABLE returns number          │
+│ backend.sayHello()     ← public slot called from QML         │
+│ backend.notify(...) ──► emit messageLogged ──► Connections   │
+└──────────────────────────────────────────────────────────────┘
+```
 
 ---
 
-## 1. What it is
+## Table of Contents
 
-Sometimes the C++ object already exists and is managed outside QML — an application controller, a database service, a hardware interface, a test double. You do not want QML to create it; you want QML to **call it**. The quickest bridge is a **context property**:
+1. [What is a Context Property?](#1-what-is-a-context-property)
+2. [Setting Up Context Property](#2-setting-up-context-property)
+3. [Q_INVOKABLE Methods](#3-q_invokable-methods)
+4. [Public Slots](#4-public-slots)
+5. [C++ Signals → QML Connections](#5-c-signals--qml-connections)
+6. [Object Lifetime Rules](#6-object-lifetime-rules)
+7. [Complete Example](#7-complete-example)
+8. [Context Property vs QML_ELEMENT](#8-context-property-vs-qml_element)
+9. [Common Pitfalls](#9-common-pitfalls)
+10. [Key Takeaways](#10-key-takeaways)
 
-```cpp
-// main.cpp
-Backend backend;                      // lives in C++
-QQmlApplicationEngine engine;
-engine.rootContext()->setContextProperty("backend", &backend);
-engine.loadFromModule("ContextPropertyInvokableExample", "Main");
-```
+---
 
-```qml
-// Main.qml — `backend` is now a global name in every QML file of this engine
-Text { text: backend.greet("Sara") }
-Button { onClicked: backend.sayHello() }
-```
+## 1. What is a Context Property?
 
-`setContextProperty(name, object)` adds an entry to the engine's **root `QQmlContext`**. That context is the parent of every QML file loaded by the engine, so the name is visible everywhere without an `import`. This is why context properties are popular in quick demos — and why they need discipline in larger apps (see §7).
+A context property injects a C++ object into QML's **global namespace**. Once set, any QML file loaded by that engine can access it by name.
 
 ```text
-main.cpp                                   QML root context
-────────                                   ────────────────
-Backend backend;                   ┌──────────────────────────────┐
-QQmlApplicationEngine engine;      │  "backend" → &backend        │
-engine.rootContext()               │  "Qt"      → ...             │
-    ->setContextProperty(          │  ...                         │
-        "backend", &backend);      └──────────────┬───────────────┘
-                                                  │ visible in every QML file
-                                     Main.qml     ▼
-                                     backend.greet("Sara")
-                                     backend.add(2, 3)
-                                     backend.notify("...")
-                                     backend.sayHello()
+┌─────────────────────────────────────────────────────────────┐
+│                    QQmlApplicationEngine                    │
+│                                                             │
+│   ┌─────────────────┐                                       │
+│   │  QML Context    │  ← Global namespace for QML           │
+│   │                 │                                       │
+│   │  "backend" ─────┼──► Backend* (C++ object)              │
+│   │  "counter" ─────┼──► Counter* (C++ object)              │
+│   │                 │                                       │
+│   └─────────────────┘                                       │
+│                                                             │
+│   Main.qml can now use: backend.anything, counter.anything  │
+└─────────────────────────────────────────────────────────────┘
 ```
+
+**Key characteristics:**
+
+- Name is a **runtime string** — no compile-time checking
+- Globally visible to **all QML files** loaded by that engine
+- QML **does not own** the object — C++ must keep it alive
+- Methods must be marked `Q_INVOKABLE` or declared under `public slots:` to be callable from QML
+- Only properties declared with `Q_PROPERTY` (and `NOTIFY` for reactivity) are visible as QML properties; plain C++ fields are not
 
 ### What QML can do with the exposed object
 
@@ -70,7 +84,7 @@ engine.rootContext()               │  "Qt"      → ...             │
 | `backend.sayHello()` | `public slots: void sayHello()` | Slots are callable from QML too |
 | `Connections { target: backend; function onMessageLogged(m) { ... } }` | `signals: void messageLogged(const QString &)` | Handler runs when C++ emits |
 
-Methods/properties that are **not** marked `Q_INVOKABLE`/slot/`Q_PROPERTY` are invisible to QML even though they are `public` in C++.
+Methods that are **not** marked `Q_INVOKABLE`/slot/`Q_PROPERTY` are invisible to QML even though they are `public` in C++.
 
 ### When to use context properties
 
@@ -85,26 +99,82 @@ For larger apps, prefer `QML_ELEMENT` / `QML_SINGLETON` (topic 04) so the C++ ty
 
 ---
 
-## 2. Key properties and API
+## 2. Setting Up Context Property
 
-### C++ side — exposing and marking methods
+### Basic Setup
 
-| Item | Where | Purpose |
-|---|---|---|
-| `#include <QQmlContext>` | `main.cpp` | Provides `QQmlContext` API |
-| `QQmlApplicationEngine engine;` | `main.cpp` | Owns QML engine and root context |
-| `engine.rootContext()->setContextProperty("backend", &backend);` | `main.cpp` | Injects object under QML name `backend`; **call before loading QML** |
-| `Q_INVOKABLE` | `Backend.h` | Marks an ordinary method callable from QML |
-| `public slots:` | `Backend.h` | Slots are callable from QML *and* connectable to signals |
-| `signals:` | `Backend.h` | Signals observable from QML with `Connections` |
-| `Q_OBJECT` | `Backend.h` | Enables meta-object features (signals, slots, invokables) |
+**`main.cpp`**
 
-### Example `Backend` API
+```cpp
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext> // Required!
+#include "Backend.h"
+
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+
+    // STEP 1: Create the C++ object BEFORE the engine.
+    Backend backend;
+
+    // STEP 2: Create the engine.
+    QQmlApplicationEngine engine;
+
+    // STEP 3: Expose the object to QML as "backend".
+    engine.rootContext()->setContextProperty("backend", &backend);
+
+    // STEP 4: Load QML (it can now resolve "backend").
+    engine.loadFromModule("ContextPropertyInvokableExample", "Main");
+
+    return app.exec();
+}
+```
+
+The module URI must match the `URI` passed to `qt_add_qml_module(...)` in `CMakeLists.txt`.
+
+### Multiple Context Properties
+
+```cpp
+Backend backend;
+Counter counter;
+Settings settings;
+
+engine.rootContext()->setContextProperty("backend", &backend);
+engine.rootContext()->setContextProperty("counter", &counter);
+engine.rootContext()->setContextProperty("settings", &settings);
+```
+
+### QML Usage
+
+```qml
+// Any QML file loaded by this engine can access these objects directly.
+Column {
+    Text { text: backend.userName }          // Read a Q_PROPERTY or call a method
+    Text { text: "Count: " + counter.value } // Another context property
+    Button { onClicked: backend.save() }     // Call an invokable method
+}
+```
+
+`setContextProperty(name, object)` adds an entry to the engine's **root `QQmlContext`**. That context is the parent of every QML file loaded by the engine, so the name is visible everywhere without an `import`.
+
+---
+
+## 3. Q_INVOKABLE Methods
+
+`Q_INVOKABLE` marks a C++ method as callable from QML. Unlike a signal, it can take arguments and return a value. Unlike a slot, it does not need to be connected to a signal — it is an ordinary C++ method with an explicit QML-callable marker.
+
+### Declaration
+
+The core API of this folder's `Backend`:
+
+**`Backend.h`** (excerpt)
 
 ```cpp
 class Backend : public QObject
 {
     Q_OBJECT
+
 public:
     explicit Backend(QObject *parent = nullptr);
 
@@ -120,123 +190,518 @@ signals:
 };
 ```
 
-### QML side — using the object
+Other useful `Q_INVOKABLE` shapes (illustrative — not all are in this folder's `Backend`):
 
-| QML construct | Meaning |
-|---|---|
-| `backend.greet(root.name)` | Direct JavaScript call into the C++ invokable; return value is usable in an expression |
-| `backend.add(2, 3)` | Number arguments/return values are converted automatically |
-| `backend.sayHello()` | Public slot called like a method |
-| `backend.notify("...")` | Invokable that emits a signal; the call returns immediately |
-| `Connections { target: backend; function onMessageLogged(message) { ... } }` | Listens to `messageLogged`; parameter types convert to JS |
-| `Text { text: backend.greet("x") }` | Warning: an invokable call is **not** a reactive binding; it runs only when reevaluated (use `Q_PROPERTY` for reactive values — topic 03) |
+```cpp
+// Returning a list of strings
+Q_INVOKABLE QStringList getAvailableThemes() {
+    return {"Dark", "Light", "Auto"};
+}
 
-### Context property vs `Q_PROPERTY`
+// Arguments with a default value (Qt 6 accepts omitted trailing arguments)
+Q_INVOKABLE void logMessage(const QString &msg,
+                            const QString &level = "INFO") {
+    qInfo() << "[" << level << "]" << msg;
+}
 
-`setContextProperty` itself does not make state reactive. If you expose a C++ object with properties, QML bindings react only to changes announced by those properties’ `NOTIFY` signals (topic 03). Calling an invokable inside a binding is a one-time evaluation unless QML knows which property changes should re-trigger it (it does not).
-
----
-
-## 3. Signals, methods and handlers
-
-### The complete QML → C++ → QML round trip in this example
-
-```text
-Click "Call backend.notify()"
-        │
-        ▼
-QML: backend.notify("Notification sent...")        ← invokable call
-        │
-        ▼
-C++: Backend::notify(message)
-        ├── qInfo() << "[Backend] notify() →" ...
-        └── emit messageLogged(message)
-                    │
-                    ▼
-QML: Connections { target: backend
-       function onMessageLogged(message) {
-           root.logText = "C++ signal received: " + message
-       }
-     }
-        │
-        ▼
-Label updates in the UI
+// const method (read-only operation)
+Q_INVOKABLE bool isValidEmail(const QString &email) const {
+    return email.contains("@") && email.contains(".");
+}
 ```
 
-### Q_INVOKABLE vs public slot
+### QML Usage
 
-| Aspect | `Q_INVOKABLE` method | `public slots:` method |
-|---|---|---|
-| Callable from QML | ✅ | ✅ |
-| Callable from C++ | ✅ | ✅ |
-| Connectable to Qt signals | ✅ (as a normal member function pointer) | ✅ |
-| Typical use | Functions that return a value / pure API (`greet`, `add`) | Command-style actions, especially ones that may also be connected to signals (`sayHello`) |
-| Difference at runtime | None for QML calls | None for QML calls |
+```qml
+Column {
+    spacing: 10
 
-Choose whichever reads more clearly; many code bases use `Q_INVOKABLE` for QML-facing methods and `public slots` when a function is explicitly designed as a slot.
+    // Call with no arguments
+    Button {
+        text: "Say Hello"
+        onClicked: backend.sayHello()
+    }
 
-### Calling `sayHello()` and `notify()` — why both exist
+    // Call with an argument and capture the return value
+    Button {
+        text: "Greet"
+        onClicked: {
+            let result = backend.greet("Sara")
+            console.log("C++ returned:", result)
+            greetingLabel.text = result
+        }
+    }
 
-- `notify(const QString &message)` takes **arguments** and demonstrates parameter conversion.
-- `sayHello()` takes **no arguments** and is declared under `public slots:`, showing the slot path.
-- `sayHello()` internally calls `notify(...)`, so the QML label also shows that the slot actually ran — one label can confirm both calls.
+    // Multiple arguments
+    Button {
+        text: "Add 5 + 3"
+        onClicked: {
+            let sum = backend.add(5, 3)
+            console.log("Sum:", sum) // 8
+        }
+    }
 
-### Returning values vs emitting signals
+    // Get an array from C++ and use it as a model
+    Repeater {
+        model: backend.getAvailableThemes()
+        delegate: Button {
+            text: modelData
+            onClicked: console.log("Selected:", modelData)
+        }
+    }
 
-- `greet()` and `add()` **return** values directly to the QML caller.
-- `notify()` and `sayHello()` return nothing; they communicate asynchronously via `messageLogged` and `Connections`. In a real backend, signals are how you report results that happen later (network reply, timer, file I/O).
+    // Default argument: QML can omit the trailing parameter
+    Button {
+        text: "Log"
+        onClicked: backend.logMessage("Button clicked") // Uses default "INFO"
+    }
+
+    Text { id: greetingLabel; text: "Click Greet button" }
+}
+```
+
+### Type Conversion
+
+| C++ Type | QML/JS Type | Notes |
+|----------|-------------|-------|
+| `QString` | `string` | Automatic |
+| `int`, `double`, `bool` | `number`, `bool` | Automatic |
+| `QStringList`, `QVariantList` | `array` | For models, data |
+| `QVariantMap` | `object` | Key-value pairs |
+| `QObject*` | `object` | Pointer to another C++ object |
+| `QDateTime` | `date` | JavaScript `Date` |
+
+> **Not reactive:** an invokable call inside a binding is evaluated only when QML dependencies on the QML side change. It does **not** become a reactive C++ property; use `Q_PROPERTY` with `NOTIFY` for that (topic 03).
 
 ---
 
-## 4. How the example is built
+## 4. Public Slots
+
+Slots are also callable from QML. Traditionally used for signal handlers, they work as regular command methods too.
+
+### Q_INVOKABLE vs Public Slots
+
+| Feature | `Q_INVOKABLE` | `public slots:` |
+|---------|---------------|-----------------|
+| Callable from QML | ✅ Yes | ✅ Yes |
+| Callable from C++ | ✅ Yes (normal method) | ✅ Yes |
+| Connectable to Qt signals | ✅ Yes | ✅ Yes (traditional purpose) |
+| Return values | ✅ Yes | ✅ Yes |
+| Recommended use | New code, explicit QML API | Signal handlers, command actions, legacy compatibility |
+
+At runtime there is no difference for a QML call: `backend.sayHello()` works the same whether `sayHello` is marked `Q_INVOKABLE` or declared under `public slots:`.
+
+### Example
+
+**`Backend.h`** (illustrative API)
+
+```cpp
+class Backend : public QObject
+{
+    Q_OBJECT
+
+public:
+    // Q_INVOKABLE for regular API methods
+    Q_INVOKABLE QString greet(const QString &name) const;
+    Q_INVOKABLE QString processData(const QString &input);
+
+public slots:
+    // Slots for signal-driven operations and command actions
+    void sayHello();
+    void handleButtonClick();
+    void onSettingsChanged(const QString &key, const QVariant &value);
+
+    // Slots can also be called directly from QML
+    void reset() {
+        m_data.clear();
+        emit dataReset();
+    }
+
+signals:
+    void messageLogged(const QString &message);
+    void dataReset();
+    void processingFinished(const QString &result);
+
+private:
+    QString m_data;
+};
+```
+
+In the folder example, `sayHello()` is the public slot. It takes no arguments, is called directly as `backend.sayHello()`, and internally calls `notify(...)` so QML's `Connections.onMessageLogged` shows that the slot actually ran.
+
+---
+
+## 5. C++ Signals → QML Connections
+
+Context properties work seamlessly with `Connections`. A signal declared by the C++ `QObject` becomes observable in QML.
+
+**`Backend.h`** — signals:
+
+```cpp
+signals:
+    void messageLogged(const QString &message); // used in this folder's example
+    void progressUpdated(int percent);          // illustrative
+    void errorOccurred(const QString &error);   // illustrative
+```
+
+**`Main.qml`** — listen with `Connections`:
+
+```qml
+Connections {
+    target: backend
+
+    function onMessageLogged(message) {
+        root.logText = "C++ signal received: " + message
+    }
+}
+```
+
+If the backend also exposes `progressUpdated` and `errorOccurred`, the same block can contain:
+
+```qml
+Connections {
+    target: backend
+
+    function onMessageLogged(message) {
+        logView.append(message)
+    }
+
+    function onProgressUpdated(percent) {
+        progressBar.value = percent
+    }
+
+    function onErrorOccurred(error) {
+        errorDialog.text = error
+        errorDialog.open()
+    }
+}
+```
+
+Use the Qt 6 `function onSignalName(parameters) { ... }` syntax inside `Connections`. The `target` must be the C++ object that emits the signal (here, `backend`).
+
+---
+
+## 6. Object Lifetime Rules
+
+**Critical rule:** the C++ object must outlive the QML engine. Because QML does not own a context property object, it only holds a pointer to the C++ object.
+
+### Correct Order
+
+```cpp
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+
+    // ✅ CORRECT: C++ object declared BEFORE engine.
+    Backend backend;
+
+    QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty("backend", &backend);
+    engine.loadFromModule("ContextPropertyInvokableExample", "Main");
+
+    return app.exec();
+} // backend destroyed AFTER engine — safe!
+```
+
+Stack objects are destroyed in **reverse order of declaration**. Declaring `Backend` before `QQmlApplicationEngine` means the engine (and the QML object tree that references `backend`) is destroyed first, then `backend` is destroyed.
+
+### Wrong Order (Crash Risk)
+
+```cpp
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+
+    QQmlApplicationEngine engine;
+
+    // ❌ WRONG: backend declared AFTER engine.
+    Backend backend;
+
+    engine.rootContext()->setContextProperty("backend", &backend);
+    engine.loadFromModule("ContextPropertyInvokableExample", "Main");
+
+    return app.exec();
+} // backend destroyed FIRST, engine still alive → dangling pointer during teardown
+```
+
+### Why This Matters
+
+```text
+Engine loads Main.qml
+    │
+    ▼
+QML creates bindings: Text { text: backend.userName }
+    │
+    ▼
+QML stores a pointer to the Backend object
+    │
+    ▼
+If Backend is destroyed before the engine → dangling pointer → crash risk!
+```
+
+### Heap vs Stack
+
+| Approach | Code | Pros/Cons |
+|----------|------|-----------|
+| **Stack** (recommended) | `Backend backend;` | Simple, automatic cleanup, guaranteed lifetime |
+| **Heap with parent** | `auto *backend = new Backend(&app);` | Fine if the parent ensures lifetime; `app` outlives `engine` here |
+| **Heap without owner** | `new Backend` | Leak unless you delete it; do not rely on QML to delete it |
+
+Also call `setContextProperty()` **before** `loadFromModule()`; QML is instantiated during loading and needs the name to already exist.
+
+---
+
+## 7. Complete Example
+
+The example in this folder proves that the object registered as `backend` is a live C++ `QObject`:
+
+- `backend.greet(name)` → `Q_INVOKABLE`, returns a string
+- `backend.add(a, b)` → `Q_INVOKABLE`, returns a number
+- `backend.notify(text)` → `Q_INVOKABLE`, emits a C++ signal
+- `backend.sayHello()` → public slot, callable from QML
+- `Connections { target: backend }` → listens to `messageLogged()`
+
+### Project Structure
 
 ```text
 02.Context_Property_and_Invokable/
 ├── README.md
 └── example/
-    ├── CMakeLists.txt   # Qt6::Quick, QuickControls2, QuickLayouts; QML_FILES Main.qml
-    ├── main.cpp         # declares Backend before engine; setContextProperty("backend", &backend)
-    ├── Backend.h        # Q_INVOKABLE greet/add/notify; slot sayHello; signal messageLogged
+    ├── CMakeLists.txt   # target appContextPropertyInvokableExample, URI ContextPropertyInvokableExample
+    ├── main.cpp         # Backend before engine, setContextProperty, loadFromModule
+    ├── Backend.h        # Q_INVOKABLE greet/add/notify, slot sayHello, signal messageLogged
     ├── Backend.cpp      # implementations + qInfo() logs
-    └── Main.qml         # 3 cards: invokable returns, slot/number, signal + Connections
+    └── Main.qml         # 3 cards: invokable returns, number/slot, signal + Connections
 ```
 
-### Window layout
+### `CMakeLists.txt`
 
-| Card | Demonstrates | What happens when you interact |
-|---|---|---|
-| **1 · Q_INVOKABLE — arguments and return value** | `QString greet(const QString &name) const` | Type a name (or keep “Sara”), press **Call backend.greet()** or Enter; the label shows the returned string and the terminal logs the C++ call |
-| **2 · Q_INVOKABLE number + public slot** | `int add(int, int)` and `void sayHello()` slot | **Call backend.add(2, 3)** shows `2 + 3 = 5`; **Call backend.sayHello() slot** logs and emits `messageLogged` |
-| **3 · C++ signal → QML `Connections`** | `notify()` emits `messageLogged(const QString &)` | **Call backend.notify()** updates the blue status box through `Connections.onMessageLogged` |
+```cmake
+cmake_minimum_required(VERSION 3.16)
+project(ContextPropertyInvokableExample VERSION 0.1 LANGUAGES CXX)
 
-### Object lifetime in `main.cpp`
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 QuickLayouts)
+
+qt_standard_project_setup(REQUIRES 6.5)
+
+qt_add_executable(appContextPropertyInvokableExample
+    main.cpp
+)
+
+qt_add_qml_module(appContextPropertyInvokableExample
+    URI ContextPropertyInvokableExample
+    VERSION 1.0
+    QML_FILES
+        Main.qml
+    SOURCES
+        Backend.h
+        Backend.cpp
+)
+
+target_link_libraries(appContextPropertyInvokableExample
+    PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::QuickLayouts
+)
+```
+
+`Backend.h`/`Backend.cpp` are listed in `SOURCES` so moc processes the `Q_OBJECT` class. `Backend` is exposed with `setContextProperty`, so it does **not** need `QML_ELEMENT` here (topic 04 covers that approach).
+
+### `Backend.h`
 
 ```cpp
-QGuiApplication app(argc, argv);
-Backend backend;                 // (1) constructed first
-QQmlApplicationEngine engine;    // (2) engine owns QML tree
-engine.rootContext()->setContextProperty("backend", &backend);
-...
-return app.exec();               // (3) engine destroyed first, then backend
+#ifndef BACKEND_H
+#define BACKEND_H
+
+#include <QObject>
+#include <QString>
+
+class Backend : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit Backend(QObject *parent = nullptr);
+
+    Q_INVOKABLE QString greet(const QString &name) const;
+    Q_INVOKABLE int add(int a, int b) const;
+    Q_INVOKABLE void notify(const QString &message);
+
+public slots:
+    void sayHello();
+
+signals:
+    void messageLogged(const QString &message);
+};
+
+#endif // BACKEND_H
 ```
 
-C++ local objects are destroyed in **reverse order of declaration**. Declaring `Backend` before the engine makes the engine (and QML objects holding a pointer to `backend`) shut down first, then `backend` is destroyed. If you reversed the order, QML could access a destroyed C++ object during teardown.
+### `Backend.cpp`
 
-If `Backend` needs to outlive `main()` or be shared, heap-allocate it with `new Backend(&app)` (parented to the application) or use a member of an application object; don't let a raw pointer dangle.
+```cpp
+#include "Backend.h"
 
----
+#include <QDebug>
 
-## 5. Example in this folder
+Backend::Backend(QObject *parent)
+    : QObject(parent)
+{
+}
 
-| File | Role |
-|---|---|
-| [`example/CMakeLists.txt`](example/CMakeLists.txt) | Build script — executable `appContextPropertyInvokableExample`, module URI `ContextPropertyInvokableExample` |
-| [`example/main.cpp`](example/main.cpp) | Creates `Backend` before the engine, injects it with `setContextProperty`, loads `Main.qml` |
-| [`example/Backend.h`](example/Backend.h) | Fully documented `Backend` QObject: 3 `Q_INVOKABLE` methods, 1 public slot, 1 signal |
-| [`example/Backend.cpp`](example/Backend.cpp) | Implementations with `qInfo()` logging |
-| [`example/Main.qml`](example/Main.qml) | Dark 3-card UI calling the C++ object and listening to its signal |
+QString Backend::greet(const QString &name) const
+{
+    const QString result =
+        QStringLiteral("Hello, %1! Called from C++ via Q_INVOKABLE.")
+            .arg(name.trimmed().isEmpty() ? QStringLiteral("stranger")
+                                          : name.trimmed());
+    qInfo() << "[Backend] greet() →" << result;
+    return result;
+}
 
-### Build and run
+int Backend::add(int a, int b) const
+{
+    qInfo() << "[Backend] add(" << a << "," << b << ")";
+    return a + b;
+}
+
+void Backend::notify(const QString &message)
+{
+    qInfo() << "[Backend] notify() →" << message;
+    emit messageLogged(message);
+}
+
+void Backend::sayHello()
+{
+    qInfo() << "[Backend] sayHello() slot called";
+    notify(QStringLiteral("sayHello() public slot was called from QML"));
+}
+```
+
+### `main.cpp`
+
+```cpp
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include "Backend.h"
+
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+
+    // Declared BEFORE the engine so the engine (and QML) is destroyed first.
+    Backend backend;
+
+    QQmlApplicationEngine engine;
+
+    // Expose the C++ object under the QML name "backend" before loading QML.
+    engine.rootContext()->setContextProperty("backend", &backend);
+
+    // Exit with -1 if Main.qml fails to load/create the root object.
+    QObject::connect(
+        &engine,
+        &QQmlApplicationEngine::objectCreationFailed,
+        &app,
+        []() { QCoreApplication::exit(-1); },
+        Qt::QueuedConnection);
+
+    engine.loadFromModule("ContextPropertyInvokableExample", "Main");
+
+    return app.exec();
+}
+```
+
+### `Main.qml` Overview
+
+`Main.qml` is a dark three-card window. The full commented source is in [`example/Main.qml`](example/Main.qml); the key wiring is shown below.
+
+| Card | Demonstrates | Interaction |
+|---|---|---|
+| **1 · `Q_INVOKABLE` — arguments and return value** | `QString greet(const QString &name) const` | Type a name (or keep “Sara”), press **Call backend.greet()** or Enter; the label shows the returned string and the terminal logs the C++ call |
+| **2 · `Q_INVOKABLE` number + public slot** | `int add(int, int)` and `void sayHello()` slot | **Call backend.add(2, 3)** shows `2 + 3 = 5`; **Call backend.sayHello() slot** logs and emits `messageLogged` |
+| **3 · C++ signal → QML `Connections`** | `notify()` emits `messageLogged(const QString &)` | **Call backend.notify()** updates the blue status box through `Connections.onMessageLogged` |
+
+**Card 1 — invokable with a string argument and return value**
+
+```qml
+property string name: nameField.text
+property string greetResult: "Press the button to call backend.greet()."
+
+function callGreet() {
+    root.greetResult = backend.greet(root.name)
+}
+
+TextField {
+    id: nameField
+    text: "Sara"
+    onAccepted: root.callGreet()
+}
+
+Button {
+    text: "Call backend.greet()"
+    onClicked: root.callGreet()
+}
+```
+
+**Card 2 — invokable returning a number and a public slot**
+
+```qml
+property string addResult: "—"
+
+function callAdd() {
+    root.addResult = "2 + 3 = " + backend.add(2, 3)
+}
+
+function callSlot() {
+    backend.sayHello()
+}
+
+Button {
+    text: "Call backend.add(2, 3)"
+    onClicked: root.callAdd()
+}
+
+Button {
+    text: "Call backend.sayHello() slot"
+    onClicked: root.callSlot()
+}
+```
+
+**Card 3 — C++ signal observed with `Connections`**
+
+```qml
+function callNotify() {
+    backend.notify("Notification sent from QML at "
+                   + new Date().toLocaleTimeString())
+}
+
+Button {
+    text: "Call backend.notify() → emit messageLogged()"
+    onClicked: root.callNotify()
+}
+
+Connections {
+    target: backend
+    function onMessageLogged(message) {
+        root.logText = "C++ signal received: " + message
+    }
+}
+```
+
+The complete QML → C++ → QML round trip:
+
+```text
+Button click
+    → root.callNotify()
+    → backend.notify(text)                 (C++ Q_INVOKABLE)
+    → emit messageLogged(text)             (C++ signal)
+    → Connections.onMessageLogged(text)    (QML handler)
+    → root.logText updated
+```
+
+### Build and Run
 
 ```bash
 cd 13.QML_CPP_Communication/02.Context_Property_and_Invokable/example
@@ -245,74 +710,76 @@ cmake --build build
 ./build/appContextPropertyInvokableExample
 ```
 
-Watch the terminal for lines such as `[Backend] greet() → "Hello, Sara! ..."` while pressing the buttons.
+Run from a terminal to see the `qInfo()` lines from `Backend.cpp` while pressing the buttons. Previewing `Main.qml` directly with `qml Main.qml` is not enough because `backend` is injected by `main.cpp`.
+
+### Things to try
+
+1. Type a name and press Enter (or **Call backend.greet()**): the label shows the returned string and the terminal logs `[Backend] greet() → ...`.
+2. Press **Call backend.add(2, 3)**: the label shows `2 + 3 = 5`.
+3. Press **Call backend.sayHello() slot**: the terminal logs the slot call, and the blue status box updates because `sayHello()` calls `notify(...)`.
+4. Press **Call backend.notify()**: the blue status box shows the signal payload with a timestamp.
 
 ---
 
-## 6. Line by line
+## 8. Context Property vs QML_ELEMENT
 
-| Line / construct | What it does |
-|---|---|
-| `Backend backend;` (before `QQmlApplicationEngine engine;`) | Creates the C++ object and ensures it outlives the QML engine |
-| `engine.rootContext()` | Returns the engine-wide `QQmlContext`; the root of the QML name lookup chain |
-| `setContextProperty("backend", &backend)` | Registers the object under the QML identifier `backend` (must happen before `loadFromModule`) |
-| `Q_INVOKABLE QString greet(const QString &name) const;` | Exposes `greet` to QML; `QString` maps to `string`; `const` is good practice for read-only methods |
-| `Q_INVOKABLE int add(int a, int b) const;` | Exposes a method with numeric args and return value |
-| `Q_INVOKABLE void notify(const QString &message);` | Exposes a void method that triggers a C++ signal |
-| `public slots: void sayHello();` | Slot callable from QML just like an invokable |
-| `signals: void messageLogged(const QString &message);` | Signal QML can observe with `Connections` |
-| `emit messageLogged(message);` | Emits the signal to all listeners, including QML |
-| `backend.greet(root.name)` in QML | Calls the C++ invokable and assigns its result to `greetResult` |
-| `backend.add(2, 3)` in QML | Calls the C++ invokable; returns `5` |
-| `backend.sayHello()` in QML | Calls the public slot |
-| `backend.notify(...)` in QML | Calls the invokable; the C++ signal arrives asynchronously via `Connections` |
-| `Connections { target: backend; function onMessageLogged(message) { ... } }` | Separately listens to the C++ signal and updates `logText` |
-| `nameField.text` binding to `root.name` | Keeps the UI state (name) in a property and passes it as an argument |
+| Aspect | Context Property | `QML_ELEMENT` |
+|--------|------------------|---------------|
+| **Setup** | `setContextProperty("name", &obj)` in `main.cpp` | `QML_ELEMENT` macro in header |
+| **QML usage** | Direct: `backend.method()` | `Backend { id: backend }` then `backend.method()` |
+| **Type safety** | ❌ Runtime string lookup | ✅ Compile-time type registration |
+| **Ownership** | C++ owns, must outlive engine | QML creates and owns |
+| **Scope** | Global (all QML files) | Module-scoped (import required) |
+| **qmllint** | ❌ Warnings (unknown identifier) | ✅ Full type checking |
+| **Best for** | Quick demos, existing objects, singletons | Production code, reusable components |
+
+A context property is one **object instance** injected under a string name. `QML_ELEMENT` registers a **class** in a QML module, and QML instantiates it when you declare `Backend { }`. Topic 04 covers `QML_ELEMENT` and `QML_SINGLETON` in detail.
 
 ---
 
-## 7. Common mistakes
+## 9. Common Pitfalls
 
-- ❌ **Exposing the object after `engine.loadFromModule(...)`.** QML is instantiated during loading; bindings/handlers created before the property exists see `undefined`. Always call `setContextProperty` before loading.
-- ❌ **Declaring `Backend` after `QQmlApplicationEngine`.** The engine is destroyed first during stack unwinding, leaving QML with a dangling pointer while the backend is still alive — or worse, reverse lifetime hazards. Declare the backend before the engine (or parent it to `app`).
-- ❌ **Calling a plain public method from QML.** Without `Q_INVOKABLE`/`public slots`, QML reports `TypeError: Property 'foo' ... is not a function`. Public C++ access is not enough.
-- ❌ **Forgetting `Q_OBJECT`.** Signals, slots and invokables are not registered; moc-generated code is missing.
-- ❌ **Not listing the header in CMake `SOURCES`.** If `Backend.h` is not part of `qt_add_qml_module(... SOURCES ...)`, moc may not process it (automoc usually scans headers included by sources, but listing both is the explicit, reliable pattern used in this repo).
-- ❌ **Using a context property name that clashes with a QML type/property/id.** The lookup can shadow or be shadowed; choose a unique camelCase name (`backend`, `appController`).
-- ❌ **Relying on a context property inside `Component.onCompleted` of the root before loading finishes.** It is already available if set before `loadFromModule`, but be careful with dynamically created components created in another engine/context.
-- ❌ **Treating an invokable call as a reactive binding.** `Text { text: backend.greet(name) }` only re-evaluates when `name` changes (if it is a QML property), not when C++ state changes. Use a `Q_PROPERTY` with `NOTIFY` for reactive values (topic 03).
-- ❌ **Returning a pointer to a temporary or object without ownership.** QML may keep the JS value; return value types (`QString`, numbers, `QVariantList`/`QVariantMap`) for safety.
-- ❌ **Doing blocking work in an invokable method.** `greet()` runs synchronously on the GUI thread; long work stalls UI and animations.
-- ❌ **Assuming every QML file in *other engines* sees the context property.** Context properties belong to the engine/context they were set on; a second `QQmlEngine` needs its own injection or a registered type.
-- ❌ **Using old-style `Q_INVOKABLE void foo(QString s)` with a non-const reference to a temporary.** Use by-value or `const &` for strings/lists.
-
----
-
-## 8. Exercise
-
-1. Add a `Q_INVOKABLE QString reverse(const QString &text) const` to `Backend` and a button that calls it.
-2. Add a `Q_INVOKABLE` method that takes two numbers and returns their product; display the result in a label.
-3. Move the `setContextProperty` line after `loadFromModule` and run the app — observe the QML errors, then restore it.
-4. Add a `Q_PROPERTY(QString status READ status NOTIFY statusChanged FINAL)`-style property to a copy of `Backend` and bind a `Label` to it; compare with `greet()` returning a value.
-5. Add a `Q_INVOKABLE bool isValidName(const QString &name) const` that checks trimmed length ≥ 3; in QML, disable the greeting button and show a hint when invalid.
-6. **Stretch:** convert the example to use `QML_ELEMENT` + `QML_SINGLETON` (topic 04) so `main.cpp` no longer calls `setContextProperty` at all.
+| Pitfall | Symptom | Fix |
+|---------|---------|-----|
+| **Object declared after engine** | Crash or dangling pointer during teardown | Declare the C++ object BEFORE `QQmlApplicationEngine` |
+| **Setting property after load** | QML can't see the object (or sees `undefined`) | Call `setContextProperty` BEFORE `loadFromModule()` |
+| **Calling a plain public method** | `TypeError: ... is not a function` | Mark the method with `Q_INVOKABLE` or put it under `public slots:` |
+| **Forgetting `Q_OBJECT`** | Signals, slots and invokables don't work | Add `Q_OBJECT` and ensure moc processes the header |
+| **Header not in CMake `SOURCES`** | Missing meta-object code; signals/invokables fail | List `Backend.h` (and `.cpp`) in `qt_add_qml_module(... SOURCES ...)` |
+| **Forgetting `#include <QQmlContext>`** | Compile error on `engine.rootContext()->setContextProperty(...)` | Include `<QQmlContext>` in `main.cpp` |
+| **Name collision** | Unexpected lookups/shadowing | Use unique camelCase names (e.g. `appBackend`, not `backend` or a QML type name) |
+| **Assuming another engine sees the property** | QML file in a second `QQmlEngine` gets `ReferenceError` | Context properties belong to the engine/context they were set on; inject there too or register a QML type |
+| **Context property is not global beyond the engine** | Confusing behavior in multi-engine apps | Understand that `rootContext()` is per `QQmlApplicationEngine` |
+| **Using an invokable as if it were a reactive binding** | Value stays stale when C++ state changes | Use `Q_PROPERTY` + `NOTIFY` (topic 03) for reactive state |
+| **Returning a pointer to a local/temporary** | Crash or garbage data | Return value types (`QString`, numbers, `QVariantList`/`QVariantMap`) or heap objects with clear ownership |
+| **Assuming QML will delete the object** | Leak if heap-allocated without parent | Keep it on the stack or parent it to `app` / another long-lived owner |
+| **Doing blocking work in an invokable or slot** | UI freezes while C++ runs | Keep QML-facing methods fast; offload long work to a worker thread or async API |
+| **Passing a non-const reference to a temporary** | Compile error or awkward API | Use by-value or `const &` for `QString`, lists, maps |
 
 ---
 
-## 9. Quick Q&A
+## 10. Key Takeaways
 
-| Question | Answer |
-|---|---|
-| **What is a QML context?** | A `QQmlContext` holds name→object bindings used to resolve unqualified identifiers in QML. The root context is the engine-wide parent of every QML file's context. |
-| **How do I expose a C++ object with `setContextProperty`?** | `engine.rootContext()->setContextProperty("name", &object);` before loading QML. |
-| **Why didn’t my method work from QML?** | It is probably a plain public method. Add `Q_INVOKABLE` (or move it to `public slots:`). Check the application output for `TypeError: ... is not a function`. |
-| **Can a Q_INVOKABLE method return a value?** | Yes — `QString`, `int`, `double`, `bool`, `QVariantList`, `QVariantMap`, `QObject *`, etc. QML receives it as a JavaScript value. |
-| **Can QML pass arguments to a C++ method?** | Yes. Basic Qt/JS-compatible types convert automatically; pass `QString`, numbers, booleans, arrays/objects (`QVariantList`/`QVariantMap`). |
-| **What is the difference between a context property and a QML type?** | A context property is one **object instance** injected under a string name globally. A QML type is a **class registration**; QML can instantiate it (or access a singleton) by type name in a module. |
-| **Can I change the context property later?** | Yes, `setContextProperty` again with the same name, but existing bindings that captured the old object won't automatically migrate. Set it once before loading. |
-| **Do I need `setContextProperty` for every C++ class?** | No. For classes that QML should instantiate or access as typed singletons, use `QML_ELEMENT` / `QML_SINGLETON` (topic 04). |
-| **Why does the C++ object need to be declared before the engine?** | Qt parents QML-created objects under the engine; local variables die in reverse order. Backend before engine ensures QML is destroyed first while the backend pointer is still valid. |
-| **How does QML get notified of C++ changes?** | Emit a C++ signal: either a `Q_PROPERTY`'s `NOTIFY` signal (topic 03) for reactive state, or an event signal observed with `Connections`. |
+| Rule | Explanation |
+|------|-------------|
+| **Declare before engine** | C++ object must outlive `QQmlApplicationEngine` |
+| **Set before load** | `setContextProperty()` must be called before `loadFromModule()` |
+| **Mark methods** | Use `Q_INVOKABLE` or `public slots:` for QML-callable methods |
+| **Types convert automatically** | `QString`, numbers, `QVariantList`, `QVariantMap` work seamlessly |
+| **Signals work too** | C++ signals → QML `Connections` with `function onSignalName()` |
+| **Context properties are global** | Any QML file loaded by that engine can access them; use sparingly in production |
+| **Context property ≠ QML type** | It injects one object instance; `QML_ELEMENT` registers a class for QML to instantiate |
+| **QML does not own it** | Keep the object alive in C++ (stack or parented heap object) |
+| **Reactive values need `Q_PROPERTY`** | Invokable calls are commands, not bindings; use `Q_PROPERTY` + `NOTIFY` for state (topic 03) |
+| **Prefer registered types in production** | `QML_ELEMENT` / `QML_SINGLETON` give type safety, ownership and tooling support (topic 04) |
+
+---
+
+## References
+
+- [QQmlContext::setContextProperty](https://doc.qt.io/qt-6/qqmlcontext.html#setContextProperty)
+- [Q_INVOKABLE](https://doc.qt.io/qt-6/qobject.html#Q_INVOKABLE)
+- [Exposing C++ to QML](https://doc.qt.io/qt-6/qtqml-cppintegration-exposecppattributes.html)
 
 ---
 

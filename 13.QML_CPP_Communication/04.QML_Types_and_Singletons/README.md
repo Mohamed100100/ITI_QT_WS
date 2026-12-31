@@ -1,37 +1,100 @@
 # 04 — QML Types and Singletons
 
-> **Goal:** register C++ `QObject` classes as proper QML types with `QML_ELEMENT` (instantiable from QML) and `QML_SINGLETON` (one engine-owned global instance), wire them through `qt_add_qml_module()`, and import the QML module by URI — no manual `setContextProperty()` or `qmlRegisterType()` calls.
-
-**The one-sentence version:**
-
-> Mark a C++ class with `QML_ELEMENT` to let QML create instances like `Counter { }`, add `QML_SINGLETON` to expose one shared object as `AppState.counter`, and list the file in `qt_add_qml_module(SOURCES ...)` so Qt generates the registration code automatically.
+> **Goal:** Register C++ `QObject` classes as proper QML types with `QML_ELEMENT` (instantiable from QML) and `QML_SINGLETON` (one engine-owned global instance), wire them through `qt_add_qml_module()`, and import the QML module by URI — no manual `setContextProperty()` or `qmlRegisterType()` calls.
 
 This topic is part of [chapter 13 — QML and C++ Communication](../README.md).
 
 ---
 
-## Table of contents
+## Summary
 
-1. [What it is](#1-what-it-is)
-2. [Key properties and API](#2-key-properties-and-api)
-3. [Signals, methods and handlers](#3-signals-methods-and-handlers)
-4. [How the example is built](#4-how-the-example-is-built)
-5. [Example in this folder](#5-example-in-this-folder)
-6. [Line by line](#6-line-by-line)
-7. [Common mistakes](#7-common-mistakes)
-8. [Exercise](#8-exercise)
-9. [Quick Q&A](#9-quick-qa)
+**QML type registration** lets QML use a C++ class as if it were a built-in QML type. Marking a class with `QML_ELEMENT` makes it instantiable — QML writes `Counter { }` and the engine creates and owns a new C++ object. Adding `QML_SINGLETON` creates exactly one engine-owned instance exposed under the type name — QML writes `AppState.counter` with no instance declaration. The build system generates the registration code from `qt_add_qml_module(... SOURCES ...)`, and each QML file simply imports the module by its URI. This replaces string-based `setContextProperty()` lookup and imperative `qmlRegisterType()` calls with typed, `qmllint`-friendly declarations.
+
+```text
+┌───────────────────────── C++ types ──────────────────────────┐
+│ Counter.h   QML_ELEMENT             → instantiable class     │
+│ AppState.h  QML_ELEMENT+QML_SINGLETON → one shared object    │
+│ #include <QtQml/qqml.h>               Q_OBJECT + Q_PROPERTY  │
+└──────────────────────────────┬───────────────────────────────┘
+                               │ qt_add_qml_module(SOURCES ...)
+                               ▼ generates registration code
+┌──────────────── QML: import QmlTypesExample ─────────────────┐
+│ Counter { id: leftCounter }    ← QML owns a new C++ object   │
+│ Counter { id: rightCounter }   ← independent instance/state  │
+│ AppState.counter / increment() ← engine-owned singleton      │
+│ SingletonReader.qml            ← reads the SAME AppState     │
+└──────────────────────────────────────────────────────────────┘
+```
 
 ---
 
-## 1. What it is
+## Table of Contents
 
-Topics 02 and 03 injected a **single object instance** with `setContextProperty`. That is convenient, but QML cannot create new instances, the name is a runtime string, and the object is visible everywhere (or not) by accident.
+1. [What is QML Type Registration?](#1-what-is-qml-type-registration)
+2. [QML_ELEMENT: Instantiable Types](#2-qml_element-instantiable-types)
+3. [QML_SINGLETON: Shared Instance](#3-qml_singleton-shared-instance)
+4. [Module Setup and Import](#4-module-setup-and-import)
+5. [Properties, Signals and Invokables on Registered Types](#5-properties-signals-and-invokables-on-registered-types)
+6. [Complete Example](#6-complete-example)
+7. [QML_ELEMENT vs Context Property](#7-qml_element-vs-context-property)
+8. [QML_SINGLETON vs Context Property](#8-qml_singleton-vs-context-property)
+9. [Common Pitfalls](#9-common-pitfalls)
+10. [Key Takeaways](#10-key-takeaways)
 
-Modern Qt 6 registers the **C++ class** as a QML type instead:
+---
+
+## 1. What is QML Type Registration?
+
+Type registration tells the QML engine that a C++ class belongs to a **QML module** and can be used by importing that module.
 
 ```cpp
-// Counter.h
+#include <QtQml/qqml.h>   // QML_ELEMENT / QML_SINGLETON macros
+
+class Counter : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT       // registers Counter as a type in the current QML module
+    ...
+};
+```
+
+The registration pipeline in a modern Qt 6 project:
+
+```text
+C++ header with QML_ELEMENT / QML_SINGLETON
+    │  listed under qt_add_qml_module(... SOURCES ...)
+    ▼
+CMake + Qt build tools scan the class and generate type registration
+    │  plus moc metadata for Q_OBJECT
+    ▼
+QML module "QmlTypesExample" is linked into the executable
+    │
+    ▼
+QML file: import QmlTypesExample
+    ├── Counter { }              → new C++ object created by QML
+    └── AppState.counter         → engine-owned singleton instance
+```
+
+Registration does **not** replace `Q_PROPERTY`, `Q_INVOKABLE`, or signals — it only makes the class visible to QML. Reactivity still comes from the same `Q_PROPERTY` rules covered in topic 03.
+
+**Old vs modern approach:**
+
+- Qt 5 / early Qt 6 code used imperative calls in `main.cpp`: `qmlRegisterType<Counter>(...)` and `qmlRegisterSingletonType<AppState>(...)`.
+- Those calls still work, but `QML_ELEMENT` / `QML_SINGLETON` plus `qt_add_qml_module()` are the declarative Qt 6 replacement and integrate with CMake, `qmllint`, and Qt tooling.
+- With registration, `main.cpp` only loads the module; it does not inject or register anything manually.
+
+---
+
+## 2. QML_ELEMENT: Instantiable Types
+
+`QML_ELEMENT` registers a C++ class as an **instantiable QML type**. Every QML declaration of that type creates a separate C++ instance that QML owns.
+
+**`Counter.h`** (this folder's example)
+
+```cpp
+#ifndef COUNTER_H
+#define COUNTER_H
+
 #include <QObject>
 #include <QtQml/qqml.h>
 
@@ -39,127 +102,75 @@ class Counter : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
+
     Q_PROPERTY(int value READ value WRITE setValue NOTIFY valueChanged FINAL)
-    ...
+
+public:
+    explicit Counter(QObject *parent = nullptr);
+
+    int value() const;
+    void setValue(int value);
+
+    Q_INVOKABLE void increment();
+
+signals:
+    void valueChanged(int value);
+
+private:
+    int m_value = 0;
 };
+
+#endif // COUNTER_H
 ```
 
-```cmake
-# CMakeLists.txt
-qt_add_qml_module(appQmlTypesSingletonsExample
-    URI QmlTypesExample
-    QML_FILES
-        Main.qml
-        SingletonReader.qml
-    SOURCES
-        Counter.h
-        Counter.cpp
-        AppState.h
-        AppState.cpp
-)
-```
+The class name `Counter` becomes the QML type name. After importing the module, QML creates objects just like built-in types:
 
 ```qml
-// Main.qml
 import QmlTypesExample
 
-Counter { id: left }       // QML creates a C++ object (QML_ELEMENT)
-Counter { id: right }      // a second, independent C++ object
-Text { text: AppState.counter }   // engine-owned global singleton (QML_SINGLETON)
+Counter {
+    id: leftCounter
+}
 ```
 
-`qt_add_qml_module()` scans the listed `SOURCES`, sees `QML_ELEMENT` / `QML_SINGLETON` in the headers (they expand to annotations in the class metadata), and generates the registration code. QML files access the types by importing the module’s **URI**.
+The example creates **two independent instances**:
 
-### `QML_ELEMENT` — instantiable type
+```qml
+Counter {
+    id: leftCounter
+}
 
-| Property | Behavior |
-|---|---|
-| QML syntax | `Counter { value: 5 }`, `Counter { id: c }` |
-| Instance ownership | QML creates the instance and owns it (parented into the QML object tree) |
-| Each declaration | Fresh instance with its own state |
-| C++ constructor | Default/`QObject *parent = nullptr` constructor is used unless you pass properties in QML |
-| Best for | Reusable widgets/backends that QML should instantiate |
-
-### `QML_SINGLETON` — one global instance
-
-| Property | Behavior |
-|---|---|
-| QML syntax | `AppState.counter`, `AppState.increment()` — **not** `AppState { }` |
-| Instance count | Exactly one per QML engine (created on first access or eagerly by the engine) |
-| Instance ownership | Owned by the QML engine |
-| Visibility | Every QML file that imports the module (and files in the same module) sees the same instance |
-| C++ constructor | Must be default-constructible (`QObject *parent = nullptr`) **or** provide a static `create()` factory |
-| Best for | App-wide state: settings, session, theme, shared counters/caches |
-
-### `QML_ELEMENT` vs `setContextProperty`
-
-| Aspect | `setContextProperty` (topics 02–03) | `QML_ELEMENT` (this topic) |
-|---|---|---|
-| Object created by | C++ (`Backend backend;` in `main.cpp`) | QML (`Counter { }`) |
-| QML access name | String passed to `setContextProperty` | Class name, available after `import <URI>` |
-| Scope | Whole engine root context | The importing QML file’s namespace |
-| Multiple instances | Only the one C++ object | As many as QML declares |
-| Tooling / `qmllint` | Context property not known statically (may warn as unqualified) | Known type, checked in the module |
-| Lifetime | You must ensure it outlives the engine | Engine/QML tree handles it |
-| Setup | A line in `main.cpp` | A macro in the header + CMake `SOURCES` list |
-
-### `QML_ELEMENT` vs `qmlRegisterType`
-
-Before Qt 6 macros, registration was imperative in `main.cpp`:
-
-```cpp
-// Legacy (Qt 5 / early Qt 6) — still works, not used in this chapter's examples
-qmlRegisterType<Counter>("QmlTypesExample", 1, 0, "Counter");
-qmlRegisterSingletonType<AppState>("QmlTypesExample", 1, 0, "AppState",
-    [](QQmlEngine *, QJSEngine *) -> QObject * { return new AppState; });
+Counter {
+    id: rightCounter
+}
 ```
 
-| Aspect | `qmlRegisterType` / `qmlRegisterSingletonType` | `QML_ELEMENT` / `QML_SINGLETON` |
-|---|---|---|
-| Where declared | `main.cpp` (imperative call) | C++ class header (declarative) |
-| Module registration | Manual string URI + version | `qt_add_qml_module(URI ...)` |
-| Versioning | Explicit major/minor in every call | Module `VERSION` in CMake |
-| Tooling integration | Limited | QML import scanner, qmlcachegen, qmllint, qmltc understand it |
-| Risk | Easy to forget a line, module strings drift | Annotation sits next to the class |
+Each declaration is a separate C++ `Counter` with its own `m_value`. Incrementing `leftCounter` does not change `rightCounter`; the labels `leftCounter.value` and `rightCounter.value` update independently through `valueChanged`.
 
-Both approaches work in Qt 6; the macro approach is what Qt’s own documentation and CMake helpers recommend for new code.
+**Key points:**
+
+- `QML_ELEMENT` registers the **class**, not a single object.
+- QML creates instances on demand and owns their lifetime; they are destroyed with the QML object tree/engine.
+- The class must derive from `QObject` (or an appropriate QML-compatible base), use `Q_OBJECT`, and include `<QtQml/qqml.h>`.
+- The type name starts with an uppercase letter, matching QML object-type naming rules.
+- The header must be visible to the build tool via `qt_add_qml_module(... SOURCES ...)`.
 
 ---
 
-## 2. Key properties and API
+## 3. QML_SINGLETON: Shared Instance
 
-### C++ registration macros
+`QML_SINGLETON` registers a class with **exactly one instance per QML engine**, exposed under the type name. QML never writes `AppState { }`; it accesses the singleton directly.
 
-| Macro | Header | Effect |
-|---|---|---|
-| `QML_ELEMENT` | `<QtQml/qqml.h>` | Registers the class as an instantiable type in the current QML module |
-| `QML_SINGLETON` | `<QtQml/qqml.h>` | Makes the registered type a singleton (usually combined with `QML_ELEMENT`) |
-| `QML_NAMED_ELEMENT(Name)` | `<QtQml/qqml.h>` | Register under a custom QML name (not needed here) |
-| `QML_UNCREATABLE(...)` | `<QtQml/qqml.h>` | Expose a type as a namespace of enums/functions only |
-| `Q_OBJECT` | `<QObject>` | Required for meta-object features/properties/signals |
-
-### Example classes
-
-| Class | Registration | Public API | QML use |
-|---|---|---|---|
-| `Counter` | `QML_ELEMENT` | `Q_PROPERTY(int value READ/WRITE/NOTIFY FINAL)`, `Q_INVOKABLE void increment()` | `Counter { id: leftCounter }`; two independent instances |
-| `AppState` | `QML_ELEMENT` + `QML_SINGLETON` | `Q_PROPERTY(int counter ... FINAL)`, `Q_PROPERTY(QString lastAction ... FINAL)`, `Q_INVOKABLE void increment()`, `Q_INVOKABLE void reset()` | `AppState.counter`, `AppState.increment()`, `AppState.reset()` |
-
-### QML module wiring
-
-| Piece | Value in the example | Purpose |
-|---|---|---|
-| `qt_add_qml_module` `URI` | `QmlTypesExample` | Import name in QML; first arg to `engine.loadFromModule("QmlTypesExample", "Main")` |
-| `QML_FILES` | `Main.qml`, `SingletonReader.qml` | QML sources compiled into the module |
-| `SOURCES` | `Counter.h/.cpp`, `AppState.h/.cpp` | C++ classes compiled into the executable and scanned for QML macros |
-| QML `import` | `import QmlTypesExample` | Makes `Counter` and `AppState` visible in the file |
-| `engine.loadFromModule(...)` | `loadFromModule("QmlTypesExample", "Main")` | Loads the root QML file from the module |
-
-The generated module registration is created at build time by Qt’s `qmltyperegistrar`; no hand-written `qmlRegisterType` calls are needed.
-
-### `AppState` singleton API
+**`AppState.h`** (this folder's example)
 
 ```cpp
+#ifndef APPSTATE_H
+#define APPSTATE_H
+
+#include <QObject>
+#include <QString>
+#include <QtQml/qqml.h>
+
 class AppState : public QObject
 {
     Q_OBJECT
@@ -174,6 +185,7 @@ public:
 
     int counter() const;
     void setCounter(int value);
+
     QString lastAction() const;
     void setLastAction(const QString &action);
 
@@ -183,100 +195,94 @@ public:
 signals:
     void counterChanged(int value);
     void lastActionChanged(const QString &action);
+
+private:
+    int m_counter = 0;
+    QString m_lastAction = QStringLiteral("Ready");
 };
+
+#endif // APPSTATE_H
 ```
 
----
-
-## 3. Signals, methods and handlers
-
-### How `QML_ELEMENT` instances behave in QML
+Usage in QML — note there is no object declaration for `AppState`:
 
 ```qml
-Counter { id: leftCounter }   // C++ Counter #1, owned by QML
-Counter { id: rightCounter }  // C++ Counter #2, owned by QML
+Label {
+    text: "counter = " + AppState.counter
+}
 
-Button { text: "leftCounter.increment()"; onClicked: leftCounter.increment() }
-Button { text: "rightCounter.increment()"; onClicked: rightCounter.increment() }
+Button {
+    text: "AppState.increment()"
+    onClicked: AppState.increment()
+}
 ```
 
-- Each declaration creates a separate `Counter` C++ object.
-- `leftCounter.value` and `rightCounter.value` are independent properties, each with its own `valueChanged` NOTIFY signal.
-- `Component.onCompleted` in the instance would run after construction, exactly like a QML component.
-- Destroying the QML item destroys the C++ object (it is a child of the QML parent context).
-
-### How `QML_SINGLETON` behaves across files
-
-```qml
-// Main.qml
-import QmlTypesExample
-
-Label { text: "counter = " + AppState.counter }
-Button { text: "increment"; onClicked: AppState.increment() }
-
-SingletonReader { }       // another QML file reading AppState
-```
+A second QML file reads the **same** instance:
 
 ```qml
 // SingletonReader.qml
 import QmlTypesExample
 
-Label { text: "AppState.counter = " + AppState.counter }
+Label {
+    text: "AppState.counter = " + AppState.counter
+}
 ```
 
-When `AppState.increment()` emits `counterChanged()`, **both** labels re-evaluate — they are bound to the same singleton in the same engine.
+When `AppState.increment()` runs in `Main.qml`, the `SingletonReader.qml` label refreshes because its binding reads the same `AppState.counter` property. Both boxes display the same C++ object's state.
 
-```text
-QML engine
-└── QmlTypesExample module
-    ├── type Counter     → QML creates instances: leftCounter, rightCounter
-    └── singleton AppState → one C++ object behind the type name in every file
-                              ├── Main.qml binding "counter = " + AppState.counter
-                              └── SingletonReader.qml binding "AppState.counter = " + AppState.counter
-```
+**Key points:**
 
-### Lifetime rules for singletons
-
-- The singleton is created by the QML engine; do not also create a local `AppState` in `main.cpp` — you would have two unrelated instances.
-- Because it is engine-owned, it is destroyed when the engine is destroyed. Do not store references to it in objects that outlive the engine.
-- If the singleton needs constructor arguments, implement:
-
-  ```cpp
-  static AppState *create(QQmlEngine *, QJSEngine *) { return new AppState(/* args */); }
-  ```
-
-  (Declared in the class; Qt calls it instead of the default constructor.) The simple examples here only need the default constructor.
-
-### Module-scoped types vs context properties in the same app
-
-Do not mix the two casually. If `Counter` is a `QML_ELEMENT`, use `Counter { }` from QML. If another object is still a context property, keep its name distinct and remember its lifetime rules from topic 02. In a larger app, prefer registered types throughout.
+- Use **both** `QML_ELEMENT` and `QML_SINGLETON` — `QML_SINGLETON` augments the registration to expose a singleton instead of an instantiable type.
+- QML accesses it through the **type name**: `AppState.counter`, `AppState.increment()`, `AppState.lastAction`.
+- The engine owns the instance and creates it when needed. It is shared by every QML file (and component) in that engine that imports the module.
+- The singleton must be default-constructible (`AppState(QObject *parent = nullptr)` here), or provide a `static` factory function such as `static AppState *create(QQmlEngine *, QJSEngine *)` when it needs constructor arguments.
+- It is **per engine**, not a process-wide C++ static. Two separate `QQmlEngine` instances get their own `AppState`.
+- `lastAction` is reactive too: `increment()` sets it to `"incremented to N"` and `reset()` sets it to `"reset to 0"`; the initial text is `"Ready"`.
 
 ---
 
-## 4. How the example is built
+## 4. Module Setup and Import
 
-```text
-04.QML_Types_and_Singletons/
-├── README.md
-└── example/
-    ├── CMakeLists.txt     # URI QmlTypesExample; QML_FILES Main.qml, SingletonReader.qml; SOURCES Counter.h/.cpp, AppState.h/.cpp
-    ├── main.cpp           # only loads the module — no setContextProperty, no qmlRegisterType
-    ├── Counter.h          # QML_ELEMENT; Q_PROPERTY value; Q_INVOKABLE increment()
-    ├── Counter.cpp        # setter + emit valueChanged; increment()
-    ├── AppState.h         # QML_ELEMENT + QML_SINGLETON; counter + lastAction properties; invokables
-    ├── AppState.cpp       # singleton implementation + qInfo() logs
-    ├── Main.qml           # two Counter instances + singleton bindings/buttons + SingletonReader
-    └── SingletonReader.qml# separate QML file reading the same AppState singleton
+The module is declared once in `CMakeLists.txt` and imported by URI in every QML file that uses its types.
+
+### `CMakeLists.txt` (key part)
+
+```cmake
+qt_add_qml_module(appQmlTypesSingletonsExample
+    URI QmlTypesExample
+    VERSION 1.0
+    QML_FILES
+        Main.qml
+        SingletonReader.qml
+    SOURCES
+        Counter.h
+        Counter.cpp
+        AppState.h
+        AppState.cpp
+)
 ```
 
-### Window layout
+| Argument | Role |
+|---|---|
+| `URI QmlTypesExample` | Module name used by `import QmlTypesExample` in QML and by `engine.loadFromModule("QmlTypesExample", "Main")` in `main.cpp` |
+| `VERSION 1.0` | Module version metadata |
+| `QML_FILES` | QML components that belong to the module. `SingletonReader.qml` becomes a type available inside the module |
+| `SOURCES` | C++ files compiled into the target. The QML type scanner reads the headers for `QML_ELEMENT`/`QML_SINGLETON`, and `moc` processes `Q_OBJECT` classes |
 
-| Card | Demonstrates | Interaction |
-|---|---|---|
-| **1 · `QML_ELEMENT`** | Two `Counter {}` instances created in QML from the C++ class | Press `leftCounter.increment()` and `rightCounter.increment()` independently; the two values diverge, proving they are separate C++ objects |
-| **2 · `QML_SINGLETON`** | `AppState.counter` / `AppState.lastAction` read in `Main.qml` and in `SingletonReader.qml` | Press `AppState.increment()` or `AppState.reset()`; both boxes update together from the one engine-owned instance |
+### Importing in QML
 
-### `main.cpp` after switching to `QML_ELEMENT`
+```qml
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+// Import the module that contains Counter and AppState.
+import QmlTypesExample
+```
+
+Both `Main.qml` and `SingletonReader.qml` import `QmlTypesExample`, because each file must resolve the types it uses. Once imported, `Main.qml` can also use `SingletonReader { }` as a type from the same module.
+
+### `main.cpp`
 
 ```cpp
 #include <QGuiApplication>
@@ -285,33 +291,416 @@ Do not mix the two casually. If `Counter` is a `QML_ELEMENT`, use `Counter { }` 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+
     QQmlApplicationEngine engine;
-    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
-                     &app, []() { QCoreApplication::exit(-1); },
-                     Qt::QueuedConnection);
+
+    QObject::connect(
+        &engine,
+        &QQmlApplicationEngine::objectCreationFailed,
+        &app,
+        []() { QCoreApplication::exit(-1); },
+        Qt::QueuedConnection);
+
+    // No setContextProperty() and no qmlRegisterType() calls.
     engine.loadFromModule("QmlTypesExample", "Main");
+
     return app.exec();
 }
 ```
 
-No backend object lives in `main.cpp`; QML creates the `Counter` instances and the engine creates the `AppState` singleton. That is the key architectural difference from topics 02–03.
+Because generated registration code is compiled into the executable, loading `Main` from module `QmlTypesExample` is enough for QML to find `Counter` and `AppState`.
+
+> **Note:** Running `qml Main.qml` directly from the source folder cannot resolve these C++ types — the module must be built and the application executed.
 
 ---
 
-## 5. Example in this folder
+## 5. Properties, Signals and Invokables on Registered Types
 
-| File | Role |
-|---|---|
-| [`example/CMakeLists.txt`](example/CMakeLists.txt) | Registers the QML module `QmlTypesExample`, compiles `Counter` and `AppState` with their macros |
-| [`example/main.cpp`](example/main.cpp) | Loads the module; includes a comment comparing with legacy `qmlRegisterType` |
-| [`example/Counter.h`](example/Counter.h) | `QML_ELEMENT` class with `Q_PROPERTY` + `Q_INVOKABLE` |
-| [`example/Counter.cpp`](example/Counter.cpp) | Guarded setter, `valueChanged` emission, `increment()` |
-| [`example/AppState.h`](example/AppState.h) | `QML_ELEMENT` + `QML_SINGLETON` class with two properties and invokables |
-| [`example/AppState.cpp`](example/AppState.cpp) | Singleton implementation, logs each change |
-| [`example/Main.qml`](example/Main.qml) | Imports `QmlTypesExample`, creates two `Counter` instances, drives/reads `AppState` |
-| [`example/SingletonReader.qml`](example/SingletonReader.qml) | Second QML component reading the same singleton without properties |
+Registration answers “**what types exist in this module?**”. Reactivity and methods still follow the same rules as topic 03.
 
-### Build and run
+| Feature | How it is declared | How QML uses it |
+|---|---|---|
+| Reactive value | `Q_PROPERTY(int value READ value WRITE setValue NOTIFY valueChanged FINAL)` | `leftCounter.value` (binding refreshes on `valueChanged`) |
+| Read/write from QML | `WRITE` setter | `leftCounter.value = 10` |
+| Command method | `Q_INVOKABLE void increment()` | `leftCounter.increment()` |
+| C++ signal | `signals: void valueChanged(int value)` | `Connections { target: leftCounter; function onValueChanged(v) { ... } }` |
+| Singleton state | `Q_PROPERTY` on `AppState` | `AppState.counter`, `AppState.lastAction` |
+| Singleton command | `Q_INVOKABLE` on `AppState` | `AppState.increment()`, `AppState.reset()` |
+| Singleton signal | `signals:` on `AppState` | `Connections { target: AppState; function onCounterChanged(v) { ... } }` |
+
+The difference from topic 03 is **delivery and ownership**, not reactivity:
+
+- **Topic 03** injected one existing `Counter` instance under the string name `counter`.
+- **Topic 04** registers `Counter` as a type; QML creates instances with `Counter { }`, and each instance is reactive in exactly the same way (`value` binding updates when `valueChanged` emits).
+- `AppState` exposes singleton state with the same `Q_PROPERTY` mechanism, so bindings in any file reading `AppState.counter` refresh together.
+
+---
+
+## 6. Complete Example
+
+The folder's example proves C++ classes can be first-class QML types with no manual wiring:
+
+- `Counter { id: leftCounter }` and `Counter { id: rightCounter }` → two independent `QML_ELEMENT` instances
+- `AppState.counter` / `AppState.increment()` → one shared `QML_SINGLETON` across `Main.qml` and `SingletonReader.qml`
+
+### Project Structure
+
+```text
+04.QML_Types_and_Singletons/
+├── README.md
+└── example/
+    ├── CMakeLists.txt     # target appQmlTypesSingletonsExample, URI QmlTypesExample
+    ├── main.cpp           # loadFromModule only; no setContextProperty/registration
+    ├── Counter.h          # QML_ELEMENT + Q_PROPERTY value + Q_INVOKABLE increment
+    ├── Counter.cpp        # value/setValue/increment implementation
+    ├── AppState.h         # QML_ELEMENT + QML_SINGLETON + counter/lastAction properties
+    ├── AppState.cpp       # setters + increment/reset
+    ├── Main.qml           # imports QmlTypesExample; two Counters + AppState + SingletonReader
+    └── SingletonReader.qml # imports QmlTypesExample; reads AppState.counter
+```
+
+### `CMakeLists.txt`
+
+```cmake
+cmake_minimum_required(VERSION 3.16)
+project(QmlTypesSingletonsExample VERSION 0.1 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 QuickLayouts)
+
+qt_standard_project_setup(REQUIRES 6.5)
+
+qt_add_executable(appQmlTypesSingletonsExample
+    main.cpp
+)
+
+qt_add_qml_module(appQmlTypesSingletonsExample
+    URI QmlTypesExample
+    VERSION 1.0
+    QML_FILES
+        Main.qml
+        SingletonReader.qml
+    SOURCES
+        Counter.h
+        Counter.cpp
+        AppState.h
+        AppState.cpp
+)
+
+target_link_libraries(appQmlTypesSingletonsExample
+    PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::QuickLayouts
+)
+```
+
+### `Counter.h`
+
+```cpp
+#ifndef COUNTER_H
+#define COUNTER_H
+
+#include <QObject>
+#include <QtQml/qqml.h>
+
+class Counter : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+
+    Q_PROPERTY(int value READ value WRITE setValue NOTIFY valueChanged FINAL)
+
+public:
+    explicit Counter(QObject *parent = nullptr);
+
+    int value() const;
+    void setValue(int value);
+
+    Q_INVOKABLE void increment();
+
+signals:
+    void valueChanged(int value);
+
+private:
+    int m_value = 0;
+};
+
+#endif // COUNTER_H
+```
+
+### `Counter.cpp`
+
+```cpp
+#include "Counter.h"
+
+#include <QDebug>
+
+Counter::Counter(QObject *parent)
+    : QObject(parent)
+{
+}
+
+int Counter::value() const
+{
+    return m_value;
+}
+
+void Counter::setValue(int value)
+{
+    if (m_value == value)
+        return;
+
+    m_value = value;
+    qInfo() << "[Counter] value →" << m_value;
+    emit valueChanged(m_value);
+}
+
+void Counter::increment()
+{
+    setValue(m_value + 1);
+}
+```
+
+### `AppState.h`
+
+```cpp
+#ifndef APPSTATE_H
+#define APPSTATE_H
+
+#include <QObject>
+#include <QString>
+#include <QtQml/qqml.h>
+
+class AppState : public QObject
+{
+    Q_OBJECT
+    QML_ELEMENT
+    QML_SINGLETON
+
+    Q_PROPERTY(int counter READ counter WRITE setCounter NOTIFY counterChanged FINAL)
+    Q_PROPERTY(QString lastAction READ lastAction WRITE setLastAction NOTIFY lastActionChanged FINAL)
+
+public:
+    explicit AppState(QObject *parent = nullptr);
+
+    int counter() const;
+    void setCounter(int value);
+
+    QString lastAction() const;
+    void setLastAction(const QString &action);
+
+    Q_INVOKABLE void increment();
+    Q_INVOKABLE void reset();
+
+signals:
+    void counterChanged(int value);
+    void lastActionChanged(const QString &action);
+
+private:
+    int m_counter = 0;
+    QString m_lastAction = QStringLiteral("Ready");
+};
+
+#endif // APPSTATE_H
+```
+
+### `AppState.cpp`
+
+```cpp
+#include "AppState.h"
+
+#include <QDebug>
+
+AppState::AppState(QObject *parent)
+    : QObject(parent)
+{
+}
+
+int AppState::counter() const
+{
+    return m_counter;
+}
+
+void AppState::setCounter(int value)
+{
+    if (m_counter == value)
+        return;
+
+    m_counter = value;
+    qInfo() << "[AppState] counter →" << m_counter;
+    emit counterChanged(m_counter);
+}
+
+QString AppState::lastAction() const
+{
+    return m_lastAction;
+}
+
+void AppState::setLastAction(const QString &action)
+{
+    if (m_lastAction == action)
+        return;
+
+    m_lastAction = action;
+    emit lastActionChanged(m_lastAction);
+}
+
+void AppState::increment()
+{
+    setCounter(m_counter + 1);
+    setLastAction(QStringLiteral("incremented to %1").arg(m_counter));
+}
+
+void AppState::reset()
+{
+    setCounter(0);
+    setLastAction(QStringLiteral("reset to 0"));
+}
+```
+
+### `main.cpp`
+
+```cpp
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+
+    QQmlApplicationEngine engine;
+
+    QObject::connect(
+        &engine,
+        &QQmlApplicationEngine::objectCreationFailed,
+        &app,
+        []() { QCoreApplication::exit(-1); },
+        Qt::QueuedConnection);
+
+    engine.loadFromModule("QmlTypesExample", "Main");
+
+    return app.exec();
+}
+```
+
+### `Main.qml` Overview
+
+`Main.qml` is a dark two-card window with a header. The full commented source is in [`example/Main.qml`](example/Main.qml); the key wiring is shown below.
+
+| Card | Demonstrates | Interaction |
+|---|---|---|
+| **1 · QML_ELEMENT** | QML creates two independent `Counter` objects | Press **leftCounter.increment()** or **rightCounter.increment()**; only that counter's value changes |
+| **2 · QML_SINGLETON** | One engine-owned `AppState` shared by `Main.qml` and `SingletonReader.qml` | Press **AppState.increment()** or **AppState.reset()**; both boxes show the same `counter` and the action label updates |
+
+**Card 1 — two QML-created C++ objects**
+
+```qml
+Counter {
+    id: leftCounter
+}
+
+Label {
+    text: leftCounter.value
+}
+
+Button {
+    text: "leftCounter.increment()"
+    onClicked: leftCounter.increment()
+}
+
+Counter {
+    id: rightCounter
+}
+
+Label {
+    text: rightCounter.value
+}
+
+Button {
+    text: "rightCounter.increment()"
+    onClicked: rightCounter.increment()
+}
+```
+
+**Card 2 — one singleton, two readers**
+
+```qml
+Label {
+    text: "counter = " + AppState.counter
+}
+
+Label {
+    text: "lastAction: " + AppState.lastAction
+}
+
+Button {
+    text: "AppState.increment()"
+    onClicked: AppState.increment()
+}
+
+Button {
+    text: "AppState.reset()"
+    onClicked: AppState.reset()
+}
+
+// A second QML component reading the SAME singleton.
+SingletonReader {
+    Layout.fillWidth: true
+    Layout.preferredHeight: 150
+}
+```
+
+**`SingletonReader.qml`** — a separate file importing the same module:
+
+```qml
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+import QmlTypesExample
+
+Rectangle {
+    id: root
+    radius: 12
+    color: "#1c1f2b"
+    border.color: "#2f3547"
+    border.width: 1
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 14
+        spacing: 6
+
+        Label {
+            text: "SingletonReader.qml"
+            color: "#7c86a8"
+            font.pixelSize: 11
+        }
+
+        Label {
+            text: "AppState.counter = " + AppState.counter
+            color: "#7aa2f7"
+            font.pixelSize: 20
+            font.bold: true
+        }
+
+        Item { Layout.fillHeight: true }
+    }
+}
+```
+
+The complete flow:
+
+```text
+QML: AppState.increment()
+    → AppState C++ Q_INVOKABLE method
+    → setCounter(++m_counter) → emits counterChanged()
+    → every binding reading AppState.counter re-evaluates
+      (Main.qml AND SingletonReader.qml)
+    → setLastAction("incremented to N") → emits lastActionChanged()
+```
+
+### Build and Run
 
 ```bash
 cd 13.QML_CPP_Communication/04.QML_Types_and_Singletons/example
@@ -320,78 +709,104 @@ cmake --build build
 ./build/appQmlTypesSingletonsExample
 ```
 
-Run from a terminal to see `[Counter] value → ...` and `[AppState] counter → ...` logs.
+Run from a terminal to see the `qInfo()` lines from `Counter.cpp` and `AppState.cpp`. Running `qml Main.qml` from source cannot work because the C++ types live in the compiled module.
+
+### Things to try
+
+1. Press **leftCounter.increment()** twice, then **rightCounter.increment()** once: the two values evolve independently — they are separate QML-created C++ objects.
+2. Press **AppState.increment()**: the counter rises in both the left `AppState` box and the `SingletonReader.qml` box, and `lastAction` becomes `"incremented to N"`.
+3. Press **AppState.reset()**: both readers return to `0` and `lastAction` becomes `"reset to 0"`.
+4. Change `QML_ELEMENT` on `Counter` to also add `QML_SINGLETON` as an experiment and re-run: `Counter { }` declarations then become redundant/invalid because the type is now accessed by type name — useful confirmation that the two macros produce different QML usage.
+5. Notice `main.cpp` has no mention of `Counter`, `AppState`, or `"counter"` — the module import is the only bridge.
 
 ---
 
-## 6. Line by line
+## 7. QML_ELEMENT vs Context Property
 
-| Line / construct | What it does |
+| Aspect | Context Property (topic 02/03) | `QML_ELEMENT` (this topic) |
+|---|---|---|
+| Setup | `setContextProperty("counter", &counter)` in `main.cpp` | Macro in header + `qt_add_qml_module(SOURCES ...)` + `import` in QML |
+| What it exposes | One **existing object instance** under a runtime string name | A **class** that QML can instantiate |
+| QML usage | `counter.value`, `counter.increment()` | `Counter { id: leftCounter }` then `leftCounter.value` |
+| Instance count | Exactly the one object you injected | As many as QML declares (`leftCounter`, `rightCounter`, …) |
+| Ownership | C++ owns; must outlive the engine | QML owns; destroyed with the QML object tree/engine |
+| Type checking / `qmllint` | ❌ Unknown identifier at lint time | ✅ Module types are known to tooling |
+| Scope | Root context — all QML files in that engine, no import | Module-scoped — each file must `import` the module |
+| Multi-engine apps | Inject separately into each engine | Import module in each engine; types work there |
+| Best for | Injecting an existing app-wide object (settings, controller, fake backend) | Reusable QML components, data models, multiple QML-created instances, production types |
+
+Legacy imperative `qmlRegisterType<Counter>("Module", 1, 0, "Counter")` achieves a similar result to `QML_ELEMENT` but lives in `main.cpp` and lacks the same CMake/tooling integration.
+
+---
+
+## 8. QML_SINGLETON vs Context Property
+
+A context property can also provide an app-wide singleton-like object, so the two are easy to confuse.
+
+| Aspect | Context Property | `QML_SINGLETON` |
+|---|---|---|
+| Declaration | Runtime: `setContextProperty("appState", &state)` | Compile-time macro on the class: `QML_ELEMENT` + `QML_SINGLETON` |
+| QML access | `appState.counter` (arbitrary string name) | `AppState.counter` (type name) |
+| Import needed | No — root context is global to the engine | Yes — `import QmlTypesExample` in each file |
+| Who creates it | You create the C++ object in `main.cpp` | The QML engine creates it when needed |
+| Who owns it | C++ (must outlive the engine) | The QML engine |
+| Constructor needs | Any constructor you choose | Default-constructible, or a `static create(QQmlEngine *, QJSEngine *)` factory |
+| Scope | One object injected into that engine's root context | One instance per `QQmlEngine` that imports/uses the module |
+| Type safety / `qmllint` | ❌ Runtime string lookup | ✅ Registered type, lint-visible |
+| Multi-engine behavior | Each engine needs its own injection of the same object if you want sharing | Each engine gets a **separate** singleton instance |
+| Best for | Injecting an existing object you already own, test doubles, quick prototypes | Typed app-wide services/state with no `main.cpp` wiring (theme, settings, session, shared counters) |
+
+**Important nuance:** `QML_SINGLETON` is **per QML engine**, not a C++ process-wide global. If two `QQmlEngine` objects are created in the same process, each engine owns its own `AppState` instance. Context properties can inject the *same* C++ object into multiple engines, at the cost of manual lifetime management and no lint/type support.
+
+**Avoid mutable global state sprawl:** singletons are convenient, but keep them focused on genuinely app-wide state (theme, session, settings) and design a way to reset them for tests.
+
+---
+
+## 9. Common Pitfalls
+
+| Pitfall | Symptom | Fix |
+|---|---|---|
+| **Forgetting `import QmlTypesExample`** | `Counter is not a type` / `AppState is not defined` | Add the module import to **every** QML file that references the types (`SingletonReader.qml` needs it too) |
+| **URI mismatch** | Module fails to load / `Main.qml` not found | Keep `URI` in `qt_add_qml_module`, `import` in QML, and `engine.loadFromModule("...", "Main")` identical |
+| **Missing `<QtQml/qqml.h>`** | `QML_ELEMENT` / `QML_SINGLETON` not recognized | Include `<QtQml/qqml.h>` in the header declaring the macros |
+| **Not listing files in `SOURCES`** | Type is unknown to QML or meta-object code is missing | Add the `.h` and `.cpp` files under `qt_add_qml_module(... SOURCES ...)` |
+| **Missing `Q_OBJECT`** | Properties, signals and invokables fail | Add `Q_OBJECT` and let `moc` process the class |
+| **Expecting `QML_ELEMENT` to be a singleton** | Each `Counter { }` has its own state; there is no module-wide object | Add `QML_SINGLETON` for a single engine-owned instance |
+| **Trying to write `AppState { }`** | Type isn't instantiable / QML error | Singletons are accessed only by type name (`AppState.counter`); don't declare one |
+| **Singleton has no default constructor and no factory** | Engine cannot create the singleton | Provide a default constructor (as `AppState` does) or `static create(QQmlEngine *, QJSEngine *)` |
+| **Expecting the singleton to be process-wide** | Two engines show different state | Understand it is one instance **per engine**; use a shared C++ service if cross-engine sharing is required |
+| **Registered type properties are not reactive** | Binding shows stale value | Registration is not enough — use `Q_PROPERTY` with `NOTIFY` and emit it in the setter (topic 03) |
+| **Running `qml Main.qml` directly** | `Counter`/`AppState` unresolved | Build the CMake project and run the executable; the module is compiled in |
+| **Implicit context properties still lingering** | Confusing two access patterns | Remove `setContextProperty()` wiring when moving to registered types; use `Counter { }` / `AppState` |
+| **Type name starts lowercase** | QML cannot use the type | Name QML type classes with an uppercase first letter (`Counter`, `AppState`) |
+
+---
+
+## 10. Key Takeaways
+
+| Rule | Explanation |
 |---|---|
-| `#include <QtQml/qqml.h>` | Provides `QML_ELEMENT` and `QML_SINGLETON` macros |
-| `Q_OBJECT` | Enables the meta-object system (required for properties/signals/slots and registration) |
-| `QML_ELEMENT` (in `Counter`) | Registers `Counter` as an instantiable type in the current QML module |
-| `QML_ELEMENT` + `QML_SINGLETON` (in `AppState`) | Registers `AppState` as a singleton type accessible by type name |
-| `Q_PROPERTY(int value READ value WRITE setValue NOTIFY valueChanged FINAL)` | Reactive property exposed to QML, same rules as topic 03 |
-| `Q_INVOKABLE void increment();` | Method callable from QML (`leftCounter.increment()`) |
-| `explicit AppState(QObject *parent = nullptr);` | Default-constructible singleton (engine can create it) |
-| `qt_add_qml_module(app... URI QmlTypesExample ...)` | Declares the QML module URI; build tools generate type registration |
-| `SOURCES Counter.h Counter.cpp AppState.h AppState.cpp` | Adds C++ sources to the module so the macros are found and moc runs |
-| `import QmlTypesExample` in `Main.qml` / `SingletonReader.qml` | Brings the module’s types into scope for that QML file |
-| `Counter { id: leftCounter }` | Creates a C++ `Counter` instance owned by QML |
-| `Counter { id: rightCounter }` | Creates a second independent C++ `Counter` instance |
-| `leftCounter.increment()` | Calls the C++ `Q_INVOKABLE` method on that instance |
-| `AppState.counter` | Reads the singleton’s property through the type name (no instance declaration) |
-| `AppState.increment()` | Calls the singleton’s C++ invokable |
-| `SingletonReader { ... }` in `Main.qml` | Instantiates a second QML component; it imports the module and reads the same singleton |
-| `engine.loadFromModule("QmlTypesExample", "Main")` | Loads `Main.qml` from the module registered by `qt_add_qml_module` |
-| Commented `qmlRegisterType(...)` / `qmlRegisterSingletonType(...)` in `main.cpp` | Shows the legacy imperative registration for comparison |
+| **`QML_ELEMENT` registers a class** | QML creates new instances with `Counter { }`; QML owns them |
+| **`QML_SINGLETON` registers a shared instance** | One engine-owned object per engine, accessed as `AppState.counter` |
+| **Use both macros for singletons** | `QML_ELEMENT` + `QML_SINGLETON` on the class |
+| **Declare the module in CMake** | `qt_add_qml_module()` with the module `URI`, `QML_FILES`, and C++ `SOURCES` |
+| **Import the module everywhere** | Every QML file using the types needs `import QmlTypesExample` |
+| **No manual registration** | No `setContextProperty()` or `qmlRegisterType()` in `main.cpp`; just `loadFromModule()` |
+| **Include `<QtQml/qqml.h>` and `Q_OBJECT`** | Required for the macros and meta-object features |
+| **Registration ≠ reactivity** | Use `Q_PROPERTY` + `NOTIFY` for bindings, `Q_INVOKABLE` for commands, signals + `Connections` for side effects |
+| **Singleton is per engine** | Not a process-wide C++ static; each `QQmlEngine` gets its own instance |
+| **Context property vs type** | Context property injects one existing object under a string; `QML_ELEMENT` registers a class; `QML_SINGLETON` adds a typed engine-owned singleton |
+| **Prefer registered types for production** | Type safety, ownership clarity, module scoping, and `qmllint` support |
 
 ---
 
-## 7. Common mistakes
+## References
 
-- ❌ **Forgetting to list the C++ file/header in `qt_add_qml_module(SOURCES ...)`.** The macro is present in the header but the type never gets registered (`Counter is not a type` in QML). Add both `.h` and `.cpp`.
-- ❌ **Forgetting `Q_OBJECT`.** `QML_ELEMENT`/`QML_SINGLETON` rely on meta-object data; without `Q_OBJECT` the class is not a QObject-registered type.
-- ❌ **Forgetting to `import <URI>` in a QML file.** Types from a QML module are not global; each QML file must import the module URI (or be in a directory that resolves it).
-- ❌ **URI mismatch.** `qt_add_qml_module(URI X)` and `engine.loadFromModule("X", "Main")` and `import X` in QML must all match exactly, including case.
-- ❌ **Declaring `QML_SINGLETON` without `QML_ELEMENT`.** `QML_SINGLETON` modifies registration; you normally need both macros so the type is registered and marked singleton.
-- ❌ **Trying to instantiate a singleton: `AppState { }`.** QML reports `AppState is not a type` or “singleton cannot be instantiated”. Use `AppState.property` / `AppState.method()`.
-- ❌ **No default constructor on a `QML_SINGLETON` and no `create()` factory.** The engine cannot create the single instance; QML reports an error. Add `explicit AppState(QObject *parent = nullptr)` or a static `create(QQmlEngine *, QJSEngine *)`.
-- ❌ **Creating a local `AppState` in `main.cpp` and also accessing `AppState` in QML.** That creates two separate instances; QML uses the engine’s singleton, not your local object. Let the engine own it.
-- ❌ **Using a singleton for per-screen/per-object state.** If each screen needs its own counter, use a `QML_ELEMENT` instance (`Counter { }`), not a singleton.
-- ❌ **Using a context property with the same name as the registered type or a QML id.** Shadowing causes confusing lookups; pick distinct names.
-- ❌ **Declaring a `Q_PROPERTY` with `NOTIFY` but not emitting the signal in the setter.** QML bindings won’t refresh (same rule as topic 03).
-- ❌ **Assuming `qmlRegisterType` and `QML_ELEMENT` both being present is harmless.** Registering the same type twice can cause duplicate/ambiguous registration; use one approach per type.
-- ❌ **Using `QML_ELEMENT` from a different module without exporting it.** QML modules must be imported; modules not linked into the build won’t be available at runtime.
-
----
-
-## 8. Exercise
-
-1. Add a second `QML_ELEMENT` type `LabeledCounter` that has a `Q_PROPERTY(QString label ...)` and a `Counter` child (or its own value); use it in `Main.qml`.
-2. Add a `Q_PROPERTY(int max READ max WRITE setMax NOTIFY maxChanged FINAL)` to `Counter` and clamp `increment()` at the maximum.
-3. Add a `QML_SINGLETON` `Settings` class with a `bool darkMode` property; bind the window background color to `Settings.darkMode`.
-4. Remove `QML_ELEMENT` from `Counter` while keeping its `Q_PROPERTY` declarations and try to use it in QML; observe the error, then add it back.
-5. Add `QML_NAMED_ELEMENT(MyCounter)` to a copy of `Counter` and update QML to `MyCounter { }`; note the difference between C++ class name and QML type name.
-6. **Stretch:** give `AppState` a `Q_PROPERTY(QVariantList history ...)` that records every counter value, and show it in a `ListView`. Which singleton lifetime rules still apply?
-
----
-
-## 9. Quick Q&A
-
-| Question | Answer |
-|---|---|
-| **What is the difference between `QML_ELEMENT` and `QML_SINGLETON`?** | `QML_ELEMENT` makes a type instantiable in QML (`Counter { }`); `QML_SINGLETON` makes it a single engine-owned instance accessed by type name (`AppState.counter`). `QML_SINGLETON` is normally combined with `QML_ELEMENT`. |
-| **How many `AppState` instances exist?** | Exactly one per `QQmlEngine`, created on demand (or at engine startup depending on usage), shared by every QML file importing the module in that engine. |
-| **Why can’t I write `AppState { }`?** | Singletons are not instantiable from QML; they are accessed through their type name. QML reports a “singleton” error. |
-| **What is the QML module URI?** | The `URI` argument of `qt_add_qml_module()`. QML files `import` it; `engine.loadFromModule()` takes it as the first argument. |
-| **Do I still need `setContextProperty`?** | No. `QML_ELEMENT` types and `QML_SINGLETON` are created/owned by QML/engine. Use context properties only for injecting external objects that don’t belong in a module. |
-| **Is `qmlRegisterType` obsolete?** | No — it still works and is useful for dynamic/plugin scenarios — but `QML_ELEMENT` is the modern, tool-friendly way in Qt 6 applications. |
-| **How does `moc`/registration actually happen?** | `moc` processes `Q_OBJECT`; the QML type registrar sees `QML_ELEMENT` annotations in the generated metadata and emits registration code into the module. |
-| **Can I pass constructor arguments to a singleton?** | Yes, via a static `create(QQmlEngine *, QJSEngine *)` factory declared in the class. Otherwise use a default constructor and set properties afterward. |
-| **Can a QML_ELEMENT type be used in a `ListView` delegate?** | Yes — instantiate it in the delegate like any QML type. |
-| **Do singleton properties need `NOTIFY`?** | Yes, for bindings to update. It’s still a `Q_PROPERTY`, just registered as part of a singleton type. |
+- [Defining QML Types from C++](https://doc.qt.io/qt-6/qtqml-cppintegration-definetypes.html)
+- [Exposing C++ Attributes to QML](https://doc.qt.io/qt-6/qtqml-cppintegration-exposecppattributes.html)
+- [qt_add_qml_module](https://doc.qt.io/qt-6/qt-add-qml-module.html)
+- [QML Object Types](https://doc.qt.io/qt-6/qtqml-typesystem-objecttypes.html)
+- [Singleton Types in QML](https://doc.qt.io/qt-6/qtqml-typesystem-objecttypes.html#singleton-types)
 
 ---
 
