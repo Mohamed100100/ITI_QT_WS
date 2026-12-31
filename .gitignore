@@ -79,4 +79,21 @@ CMakeLists.txt.user*
 .pch/
 .rcc/
 .uic/
-/build*/
+
+# CMake / Qt build and debug output (at any depth)
+build/
+build*/
+build-*/
+cmake-build-*/
+Desktop_Qt_*/
+*-Debug/
+*-Release/
+Debug/
+Release/
+debug/
+release/
+.qmlcache/
+.qtcreator/
+.qmlc/
+*.qmlc
+*.jsc

@@ -1,6 +1,0 @@
-module Positioners
-typeinfo appPositioners.qmltypes
-prefer :/qt/qml/Positioners/
-Main 254.0 Main.qml
-depends QtQuick
-
