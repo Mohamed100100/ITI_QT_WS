@@ -139,7 +139,6 @@ Rectangle {
             boundsBehavior: Flickable.StopAtBounds
 
             ScrollBar.vertical: ScrollBar {
-                active: true
                 policy: ScrollBar.AsNeeded
             }
 
@@ -209,10 +208,32 @@ Rectangle {
                     }
 
                     Button {
-                        Layout.preferredWidth: 112
+                        id: deviceActionButton
+
+                        Layout.preferredWidth: 132
+                        Layout.preferredHeight: 40
                         text: modelData.connected ? "Disconnect" : "Connect"
                         enabled: bluetoothManager.bluetoothEnabled
                         onClicked: bluetoothManager.toggleDevice(index)
+
+                        contentItem: Text {
+                            text: deviceActionButton.text
+                            color: deviceActionButton.enabled ? "#f8fafc" : "#94a3b8"
+                            font.pixelSize: 13
+                            font.bold: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+
+                        background: Rectangle {
+                            radius: 10
+                            color: !deviceActionButton.enabled ? "#334155"
+                                   : deviceActionButton.down ? "#1d4ed8"
+                                   : deviceActionButton.hovered ? "#3b82f6"
+                                   : "#2563eb"
+                            border.width: 1
+                            border.color: deviceActionButton.enabled ? "#60a5fa" : "#475569"
+                        }
                     }
                 }
             }

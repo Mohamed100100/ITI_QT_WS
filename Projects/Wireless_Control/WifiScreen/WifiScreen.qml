@@ -159,7 +159,6 @@ Rectangle {
                     boundsBehavior: Flickable.StopAtBounds
 
                     ScrollBar.vertical: ScrollBar {
-                        active: true
                         policy: ScrollBar.AsNeeded
 
                         background: Rectangle {
