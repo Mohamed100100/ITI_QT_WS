@@ -803,7 +803,7 @@ Rectangle {
 | **Why use `implicitHeight` instead of `height`?** | Layouts read implicit sizes as preferred sizes; setting `height` directly would be overwritten by the layout anyway and hides the natural size from the API. |
 | **Do I need a separate file for every region?** | Split when a region is meaningful and its file would otherwise mix concerns. Three to five big regions per screen is a good starting point; split a region further only when it grows. |
 | **What if the body has many repeated cards?** | Extract a single card component (`StatCard.qml`) and repeat it with a `Repeater` or explicit instances. That is the same decomposition applied one level deeper. |
-| **How does this relate to `Projects/Wireless_Control`?** | `Main.qml` hosts a `StackView`; each screen file (`HomeScreen.qml`, `WifiScreen.qml`) composes region/button files (`Header.qml`, `Scan_Button.qml`). This example is the minimal version of that structure: one screen with header, body and bottom bar. |
+| **How does this relate to `Projects/Wireless_Control`?** | `Main.qml` hosts a `StackView`; each screen file (`HomeScreen/HomeScreen.qml`, `WifiScreen/WifiScreen.qml`) composes region/button files (`Header.qml`, `Scan_Button.qml`, `Wifi_Button.qml`, `Bluetooth_Button.qml`). This example is the minimal version of that structure: one screen with header, body and bottom bar. |
 | **What if a region has several parts of its own?** | Turn that region into a folder with one combining QML file and split parts inside (e.g. `header/Header.qml` combining `HeaderTitle.qml`, `HeaderSearch.qml`, `HeaderActions.qml`), and let the screen composer use only `Header { }`. Folders can nest as deep as needed, always with one combining QML per folder. |
 
 ---

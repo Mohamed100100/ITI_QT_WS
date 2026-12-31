@@ -42,8 +42,8 @@ Rectangle {
     // Signal emitted when the card is clicked
     signal pressed()
 
-    // Signal emitted when the switch is toggled (can be used to trigger WiFi on/off logic)
-    signal switchChecked()
+    // Signal emitted when the switch is toggled (carries the requested state)
+    signal switchChecked(bool checked)
 
 
     // =========================================================
@@ -243,9 +243,9 @@ Rectangle {
         // Change Material accent color depending on state
         Material.accent: checked ? "green" : "red"
 
-        // Debug output when switch state changes
+        // Emit the new desired state; the parent calls the backend.
         onClicked: {
-            switchChecked()
+            root.switchChecked(checked)
         }
     }
 

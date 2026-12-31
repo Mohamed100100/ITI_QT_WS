@@ -368,6 +368,10 @@ QString WifiManager::getConnectedAccessPointName()
     QDBusObjectPath ap =
         qvariant_cast<QDBusObjectPath>(apVar);
 
+    // No active access point -> not connected.
+    if (ap.path().isEmpty() || ap.path() == "/")
+        return "";
+
     // Get the SSID of the active access point
     QByteArray ssidBytes =
         getDbusProperty(
@@ -395,8 +399,7 @@ int WifiManager::getConnectedAccessPointStrength()
 
     // Check if WiFi device is available
     if (wifiDevicePath.isEmpty()) {
-        qWarning() << "No WiFi device available";
-        return -1;  // Return -1 to indicate error
+        return 0;
     }
 
     // Get the active access point
@@ -408,6 +411,9 @@ int WifiManager::getConnectedAccessPointStrength()
 
     QDBusObjectPath ap =
         qvariant_cast<QDBusObjectPath>(apVar);
+
+    if (ap.path().isEmpty() || ap.path() == "/")
+        return 0;
 
     // Get the signal strength (0-100)
     int strength =
@@ -456,8 +462,11 @@ void WifiManager::setWifiEnabled(bool enabled)
                    << reply.errorMessage();
     } else {
         qDebug() << "WiFi enabled state set to:" << enabled;
-        m_wifiEnabled = enabled;
-        emit wifiEnabledChanged();
+        if (m_wifiEnabled != enabled) {
+            m_wifiEnabled = enabled;
+            emit wifiEnabledChanged();
+        }
+        syncState();
     }
 }
 

@@ -1,5 +1,6 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Controls.Material
 
@@ -12,7 +13,7 @@ Rectangle {
     // ─────────────────────────────────────────────
 
     color: normalColor
-    radius: 10
+    radius: 20
     scale: normalScale
 
 
@@ -25,6 +26,7 @@ Rectangle {
     property string bluetoothName: "My Bluetooth Device"
 
     signal pressed()   // emitted when card is clicked
+    signal switchChecked(bool checked)   // emitted when the switch is toggled
 
 
     // ─────────────────────────────────────────────
@@ -39,8 +41,8 @@ Rectangle {
     // COLORS
     // ─────────────────────────────────────────────
 
-    property color normalColor: "#33ffffff"
-    property color hoverColor: "#55ffffff"
+    property color normalColor: "#1e293b"
+    property color hoverColor: "#334155"
 
 
     // ─────────────────────────────────────────────
@@ -57,7 +59,7 @@ Rectangle {
         height: parent.height / 15
         radius: 100
 
-        color: bluetoothConnected ? "#1abc9c" : "#e74c3c"
+        color: root.bluetoothConnected ? "#1abc9c" : "#e74c3c"
     }
 
 
@@ -91,10 +93,10 @@ Rectangle {
         anchors.topMargin: 20
         anchors.horizontalCenter: parent.horizontalCenter
 
-        text: bluetoothConnected ? bluetoothName : "Not Connected"
+        text: root.bluetoothConnected ? root.bluetoothName : "Not Connected"
 
         font.pixelSize: 20
-        color: bluetoothConnected ? "white" : "#e74c3c"
+        color: root.bluetoothConnected ? "white" : "#e74c3c"
     }
 
 
@@ -109,12 +111,12 @@ Rectangle {
 
         z: 1
 
-        checked: bluetoothStatus
+        checked: root.bluetoothStatus
 
         Material.accent: checked ? "#1abc9c" : "#e74c3c"
 
-        onCheckedChanged: {
-            console.log("Bluetooth state:", checked)
+        onClicked: {
+            root.switchChecked(checked)
         }
     }
 

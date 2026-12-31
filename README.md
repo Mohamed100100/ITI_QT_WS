@@ -35,7 +35,7 @@ The full plan — 27 chapters, 219 points — is in [ROADMAP.md](ROADMAP.md).
 
 ## Projects
 
-- [Projects](Projects/README.md) — complete Qt Quick applications: [Calculator](Projects/Calculator/README.md), [Gallery App](Projects/Gallery_APP/README.md), and Wireless Control
+- [Projects](Projects/README.md) — complete Qt Quick applications: [To-Do List](Projects/To_Do_List/README.md), [Calculator](Projects/Calculator/README.md), [Gallery App](Projects/Gallery_APP/README.md), [Media Player](Projects/Media_Player/README.md), [Weather App](Projects/Weather_App/README.md), and [Wireless Control](Projects/Wireless_Control/README.md)
 
 ## References
 

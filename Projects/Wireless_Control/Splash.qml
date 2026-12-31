@@ -198,7 +198,7 @@ Rectangle {
             // Replace current screen (Splash) with Home screen
             // Using replace() instead of push() prevents going back to splash
             console.log("Navigating to Home Screen...")
-            stackView.replace("HomeScreen/HomeScreen.qml")
+            stackView.replace(Qt.resolvedUrl("HomeScreen/HomeScreen.qml"))
         }
     }
 

@@ -176,7 +176,7 @@ private:
     QString m_connectedAccessPointName = "Not Connected";
 
     /// Signal strength of currently connected network (0-100)
-    int m_connectedAccessPointStrength;
+    int m_connectedAccessPointStrength = 0;
 
     /// Timer that periodically updates WiFi state
     /// Runs every 1-2 seconds to detect changes in signal strength

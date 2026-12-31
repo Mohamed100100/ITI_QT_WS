@@ -2,91 +2,73 @@ import QtQuick
 import QtQuick.Controls
 
 Rectangle {
+    id: root
+
     radius: 12
-    color : "#0ea5e9"
+    color: "#0ea5e9"
 
     signal scanClicked()
     property bool isScanning: false
+    property bool enabled: true
 
-    Text{
-        id: scanText
-        text: isScanning ? "Scanning..." : "🔍 Scan WiFi Networks"
-        font.pixelSize: 20
-        font.weight: Font.Bold
+    opacity: enabled ? 1 : 0.5
 
+    function startScan() {
+        if (isScanning || !enabled)
+            return
+        isScanning = true
+        scanClicked()
+        scanTimerId.restart()
+    }
+
+    Row {
         anchors.centerIn: parent
+        spacing: 10
+
+        Text {
+            id: scanText
+            text: root.isScanning ? "Scanning..." : "🔍 Scan WiFi Networks"
+            font.pixelSize: 18
+            font.weight: Font.Bold
+            color: "#ffffff"
+            anchors.verticalCenter: parent.verticalCenter
+        }
+
+        BusyIndicator {
+            id: scanIndicatorId
+            width: root.isScanning ? 26 : 0
+            height: 26
+            running: root.isScanning
+            visible: root.isScanning
+            anchors.verticalCenter: parent.verticalCenter
+        }
     }
 
-    BusyIndicator{
-        id: scanIndicatorId
-        anchors.left:scanText.right
-        anchors.leftMargin: 10
-        running: isScanning
-    }
-
-
-    MouseArea{
-        id:scanMouseArea
+    MouseArea {
+        id: scanMouseArea
         anchors.fill: parent
         hoverEnabled: true
-        // Show pointing hand cursor
+        enabled: root.enabled
         cursorShape: Qt.PointingHandCursor
 
-        onEntered: {
-            parent.color = "#0ea5e9"
-        }
-        onExited: {
-            parent.color = "#06b6d4"
-        }
-        onPressed: {
-            parent.scale *= 0.95
-        }
-        onReleased: {
-            parent.scale /= 0.95
-        }
-        onClicked: {
-            isScanning = true
-            scanTimerId.start()  // Start the timer to reset scanning state after 3 seconds
-            scanClicked()
-        }
-    }
-    onIsScanningChanged: {
-        if (isScanning) {
-            scanTimerId.start()
-            scanClicked()
-        }
+        onEntered: parent.color = "#0284c7"
+        onExited: parent.color = "#0ea5e9"
+        onClicked: root.startScan()
     }
 
-
-
-    // =========================================================
-    // ANIMATIONS
-    // =========================================================
-
-    // Smooth scale animation when card is pressed/released
     Behavior on scale {
-        NumberAnimation {
-            duration: 100
-            easing.type: Easing.InOutQuad
-        }
+        NumberAnimation { duration: 100; easing.type: Easing.InOutQuad }
     }
 
-    // Smooth background color transition on hover
     Behavior on color {
-        ColorAnimation {
-            duration: 120
-        }
+        ColorAnimation { duration: 120 }
     }
 
-    Timer{
+    Timer {
         id: scanTimerId
-        interval: 3000  // 3 seconds
-        running: flase   // Start immediately when screen loads
-        repeat: false   // Only fire once
-
-        onTriggered: {
-            isScanning = false
-        }
+        interval: 2500
+        running: false
+        repeat: false
+        onTriggered: root.isScanning = false
     }
-
 }

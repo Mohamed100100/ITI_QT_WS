@@ -1,20 +1,21 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
-#include <QQmlContext>   // 🔥 THIS IS REQUIRED
+#include <QQmlContext>
 
 #include "WifiScreen/WifiManager.h"
+#include "BluetoothScreen/BluetoothManager.h"
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
 
-    QQmlApplicationEngine engine;
-
-    // 🔥 THIS IS THE IMPORTANT LINE
-
+    // Backends live in main() and stay alive until the QML engine is torn down.
     WifiManager wifiManager;
+    BluetoothManager bluetoothManager;
 
+    QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("wifiManager", &wifiManager);
+    engine.rootContext()->setContextProperty("bluetoothManager", &bluetoothManager);
 
     QObject::connect(
         &engine,
@@ -22,6 +23,7 @@ int main(int argc, char *argv[])
         &app,
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
+
     engine.loadFromModule("Wireless_Control", "Main");
 
     return app.exec();

@@ -531,7 +531,7 @@ qml Main.qml
 
 ## 11. References
 
-- **Repo reference project:** [`Projects/Wireless_Control`](../Projects/Wireless_Control) — app shell `Main.qml` with `StackView`, screen files (`HomeScreen/HomeScreen.qml`, `WifiScreen/WifiScreen.qml`) composing region/button files (`Header.qml`, `Scan_Button.qml`, `Wifi_Button.qml`, ...) and a full `QML_FILES` list.
+- **Repo reference project:** [`Projects/Wireless_Control`](../Projects/Wireless_Control) — app shell `Main.qml` with `StackView`, screen files (`HomeScreen/HomeScreen.qml`, `WifiScreen/WifiScreen.qml`, `BluetoothScreen/BluetoothScreen.qml`) composing region/button files (`Header.qml`, `Scan_Button.qml`, `Wifi_Button.qml`, ...) and a full `QML_FILES` list.
 - **Multi-screen Audio Player case study:** [07 — Multi-Screen App Structure](07.Multi_Screen_App_Structure/README.md) — the screen inventory, per-screen structure, screenshot region-to-component map and complete example.
 - **GitHub:** [anaskhamees/Qt6_QML](https://github.com/anaskhamees/Qt6_QML) — source exercises for components, signals and layouts.
 - **YouTube:** [Advanced QT QML 6 C++ Playlist — Arnab Jha](https://www.youtube.com/playlist?list=PLwYSFsagcWqD1uVvLB7R6BwHOZQD6Lyz8) — components, layouts and project structure lectures.
