@@ -269,7 +269,6 @@ qml Main.qml
 - **GitHub:** [anaskhamees/Qt6_QML](https://github.com/anaskhamees/Qt6_QML) — positioners, layouts, views, and ListModel examples.
 - **YouTube:** [Advanced QT QML 6 C++ Playlist — Arnab Jha](https://www.youtube.com/playlist?list=PLwYSFsagcWqD1uVvLB7R6BwHOZQD6Lyz8).
 - Qt documentation: [Positioners](https://doc.qt.io/qt-6/qtquick-positioning-layouts.html) · [Layouts](https://doc.qt.io/qt-6/qtquicklayouts-index.html) · [Models and Views](https://doc.qt.io/qt-6/qtquick-modelviewsdata-modelview.html) · [ListView](https://doc.qt.io/qt-6/qml-qtquick-listview.html) · [GridView](https://doc.qt.io/qt-6/qml-qtquick-gridview.html) · [TableView](https://doc.qt.io/qt-6/qml-qtquick-tableview.html) · [Repeater](https://doc.qt.io/qt-6/qml-qtquick-repeater.html).
-- Local source exercises: [`OnSession/session_3/Positioners/`](../OnSession/session_3/Positioners/README.md) and [`OnSession/session_4/view/`](../OnSession/session_4/view/README.md).
 
 ---
 

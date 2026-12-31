@@ -175,7 +175,6 @@ qml Main.qml
 - **GitHub:** [anaskhamees/Qt6_QML](https://github.com/anaskhamees/Qt6_QML) — `07.QML_CustomElements` / `Custom_Button` example.
 - **YouTube:** [Advanced QT QML 6 C++ Playlist — Arnab Jha](https://www.youtube.com/playlist?list=PLwYSFsagcWqD1uVvLB7R6BwHOZQD6Lyz8).
 - Qt documentation: [QML Object Types](https://doc.qt.io/qt-6/qtqml-typesystem-objecttypes.html) · [Defining QML Types from QML](https://doc.qt.io/qt-6/qtqml-documents-definetypes.html) · [Property Binding](https://doc.qt.io/qt-6/qtqml-syntax-propertybinding.html) · [Signal and Handler Event System](https://doc.qt.io/qt-6/qtqml-syntax-signals.html) · [qt_add_qml_module](https://doc.qt.io/qt-6/qt-add-qml-module.html).
-- Local source exercise: [`OnSession/session_3/Custom_Button/`](../OnSession/session_3/Custom_Button/README.md).
 
 ---
 

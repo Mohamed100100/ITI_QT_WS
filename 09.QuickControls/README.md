@@ -261,7 +261,6 @@ Override them when you need a one-off look; prefer the style system when you wan
 - **GitHub:** [anaskhamees/Qt6_QML](https://github.com/anaskhamees/Qt6_QML) — the Quick Controls examples this chapter is based on.
 - **YouTube:** [Advanced QT QML 6 C++ Playlist — Arnab Jha](https://www.youtube.com/playlist?list=PLwYSFsagcWqD1uVvLB7R6BwHOZQD6Lyz8).
 - Qt documentation: [Qt Quick Controls](https://doc.qt.io/qt-6/qtquick-controls-qmlmodule.html) · [Styled Controls](https://doc.qt.io/qt-6/qtquickcontrols-index.html) · [Button](https://doc.qt.io/qt-6/qml-qtquick-controls-button.html) · [CheckBox](https://doc.qt.io/qt-6/qml-qtquick-controls-checkbox.html) · [ComboBox](https://doc.qt.io/qt-6/qml-qtquick-controls-combobox.html) · [Dial](https://doc.qt.io/qt-6/qml-qtquick-controls-dial.html) · [SwipeView](https://doc.qt.io/qt-6/qml-qtquick-controls-swipeview.html) · [ProgressBar](https://doc.qt.io/qt-6/qml-qtquick-controls-progressbar.html) · [RangeSlider](https://doc.qt.io/qt-6/qml-qtquick-controls-rangeslider.html) · [Slider](https://doc.qt.io/qt-6/qml-qtquick-controls-slider.html) · [Switch](https://doc.qt.io/qt-6/qml-qtquick-controls-switch.html) · [TabBar](https://doc.qt.io/qt-6/qml-qtquick-controls-tabbar.html) · [StackView](https://doc.qt.io/qt-6/qml-qtquick-controls-stackview.html).
-- Local source exercises: [`OnSession/session_3/controls/`](../OnSession/session_3/controls/README.md).
 
 ---
 

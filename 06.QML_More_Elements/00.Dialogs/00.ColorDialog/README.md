@@ -46,7 +46,7 @@ colorDialog.open()  ──►  platform colour picker appears
 
 **Why `onAccepted` instead of `onSelectedColorChanged`?** While the user drags around the picker, `selectedColor` can change many times. Usually your application only wants to commit a colour when the user confirms. Reading `selectedColor` in `onAccepted` models that "preview internally, apply on OK" flow; `onRejected` simply reports that the user cancelled so the UI can show a message without touching the current colour.
 
-The example follows the same idea as the reference lessons: the reference repo's `11.Dialog/00.ColorDialog` and `OnSession/session_4/dialogue/Main.qml` both open a `ColorDialog` from a button and apply `selectedColor` in `onAccepted`.
+The example follows the same idea as the reference lesson: the reference repo's `11.Dialog/00.ColorDialog` opens a `ColorDialog` from a button and applies `selectedColor` in `onAccepted`.
 
 ---
 

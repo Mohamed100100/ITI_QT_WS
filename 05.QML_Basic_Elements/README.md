@@ -159,7 +159,6 @@ qml Main.qml
 - **GitHub:** [anaskhamees/Qt6_QML](https://github.com/anaskhamees/Qt6_QML) — basic elements, data types, bindings, `Qt` global object, change handlers, Items, Images.
 - **YouTube:** [Advanced QT QML 6 C++ Playlist — Arnab Jha](https://www.youtube.com/playlist?list=PLwYSFsagcWqD1uVvLB7R6BwHOZQD6Lyz8).
 - Qt documentation: [QML Types](https://doc.qt.io/qt-6/qmltypes.html) · [Property Binding](https://doc.qt.io/qt-6/qtqml-syntax-propertybinding.html) · [Signal and Handler Event System](https://doc.qt.io/qt-6/qtqml-syntax-signals.html) · [Image](https://doc.qt.io/qt-6/qml-qtquick-image.html) · [The Qt Resource System](https://doc.qt.io/qt-6/resources.html).
-- Local source exercises: [`OnSession/session_2/`](../OnSession/session_2/README.md).
 
 ---
 

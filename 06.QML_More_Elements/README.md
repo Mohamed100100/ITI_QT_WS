@@ -282,7 +282,6 @@ qml Main.qml
 
 - **GitHub:** [anaskhamees/Qt6_QML](https://github.com/anaskhamees/Qt6_QML) — `11.Dialog` (`00.ColorDialog`, `01.Messagedialog`) and `13.Animation` (`00.Transforms`, `01.Animation`, `02.Behavior`, `03.ColorAnimation`).
 - **YouTube:** [Advanced QT QML 6 C++ Playlist — Arnab Jha](https://www.youtube.com/playlist?list=PLwYSFsagcWqD1uVvLB7R6BwHOZQD6Lyz8) — dialogs, popups and animation lectures.
-- **Local session references:** [`OnSession/session_4/dialogue/Main.qml`](../OnSession/session_4/dialogue/Main.qml) and [`OnSession/session_4/animiation/Main.qml`](../OnSession/session_4/animiation/Main.qml).
 - Qt documentation: [Qt Quick Dialogs](https://doc.qt.io/qt-6/qtquickdialogs-index.html) · [ColorDialog](https://doc.qt.io/qt-6/qml-qtquick-dialogs-colordialog.html) · [MessageDialog](https://doc.qt.io/qt-6/qml-qtquick-dialogs-messagedialog.html) · [Transforms](https://doc.qt.io/qt-6/qml-qtquick-item.html#transform-prop) · [Animation and Transitions](https://doc.qt.io/qt-6/qtquick-statesanimations-animations.html) · [Behavior](https://doc.qt.io/qt-6/qml-qtquick-behavior.html) · [ColorAnimation](https://doc.qt.io/qt-6/qml-qtquick-coloranimation.html).
 - Related chapters: [05 — QML Basic Elements](../05.QML_Basic_Elements/README.md) · [09 — Qt Quick Controls](../09.QuickControls/README.md) · [11 — Resizing and Responsive Layouts](../11.Resizing_and_Responsive_Layouts/README.md).
 

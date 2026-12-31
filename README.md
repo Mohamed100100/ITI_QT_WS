@@ -35,7 +35,6 @@ The full plan — 27 chapters, 219 points — is in [ROADMAP.md](ROADMAP.md).
 
 ## Practice work
 
-- [OnSession](OnSession) — in-session exercises
 - [Tasks](Tasks) — Calculator and Gallery applications
 
 ## References

@@ -540,7 +540,7 @@ This makes failures visible without looking at the terminal, and keeps the UI re
 
 ## 8. Example in this folder
 
-The runnable example is **`RestUsersExample`** — a complete Qt 6 Quick project using the same `fetchData` / `fetchUsers` / `addUserToModel` structure as the original OnSession/reference lesson, with the UI feedback described above.
+The runnable example is **`RestUsersExample`** — a complete Qt 6 Quick project using the same `fetchData` / `fetchUsers` / `addUserToModel` structure as the original reference lesson, with the UI feedback described above.
 
 ### Project structure
 

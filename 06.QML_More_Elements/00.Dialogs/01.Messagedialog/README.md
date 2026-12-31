@@ -56,7 +56,7 @@ Common flags include `Ok`, `Cancel`, `Yes`, `No`, `Save`, `Open`, `Close`, `Appl
 
 If you need to distinguish individual buttons (for example Ok vs Apply), connect to `onButtonClicked` as the example does. `onAccepted` / `onRejected` are still the right place for the common yes/no flow.
 
-The reference lessons (`11.Dialog/01.Messagedialog` and `OnSession/session_4/dialogue/Main.qml`) show the same basics: a button opens the dialog, `buttons` combines `MessageDialog.Ok | MessageDialog.Cancel`, and `onAccepted` / `onRejected` log the user's choice.
+The reference lesson (`11.Dialog/01.Messagedialog`) shows the same basics: a button opens the dialog, `buttons` combines `MessageDialog.Ok | MessageDialog.Cancel`, and `onAccepted` / `onRejected` log the user's choice.
 
 ---
 

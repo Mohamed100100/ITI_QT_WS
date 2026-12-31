@@ -234,7 +234,7 @@ The first example shows the response text, parses it with `JSON.parse()`, loops 
 
 ### Topic 02 — real REST API call
 
-The second example copies the OnSession/reference workflow into a complete runnable project:
+The second example adapts the reference workflow into a complete runnable project:
 
 - `fetchData(url, callback)` — generic HTTP GET helper, reusable for any endpoint;
 - `fetchUsers()` — clears the model, calls `fetchData("https://dummyjson.com/users", ...)`, parses JSON, and checks `data.users`;
@@ -348,7 +348,6 @@ The concepts from topic 01 (HTTP methods, JSON, REST paths, status codes) apply 
 
 ## 9. References
 
-- **Local source lesson:** [`OnSession/session_4/Network`](../OnSession/session_4/Network/README.md) — original pure-QML REST API example (`fetchUsers`, `fetchData`, `addUserToModel`, `dummyjson.com/users`) and explanatory notes.
 - **GitHub:** [anaskhamees/Qt6_QML — 14.Network](https://github.com/anaskhamees/Qt6_QML/tree/main/14.Network) — frontend/backend, API, JSON, HTTP, REST notes and the accompanying QML example.
 - Qt documentation:
   - [XMLHttpRequest — QML](https://doc.qt.io/qt-6/qml-qtqml-xmlhttprequest.html)
