@@ -10,6 +10,10 @@ The frontend chapters built the UI in QML. This chapter adds the **backend**: C+
 
 > QML reaches C++ through a few well-defined doors — context properties or registered QML types — calls C++ through `Q_INVOKABLE` methods/slots, binds to C++ state through `Q_PROPERTY` + `NOTIFY`, and hears C++ events through signals observed with `Connections`; in the other direction, QML signals and property writes call back into the same C++ object.
 
+## Overview
+
+![Diagram of Qt QML and C++ integration: QML UI elements use signals, method calls and property bindings, which reach C++ QObject classes through the Qt meta-object system, context properties, registered types and signal/slot connections.](images/chapter-13-overview.png)
+
 ---
 
 ## Table of contents

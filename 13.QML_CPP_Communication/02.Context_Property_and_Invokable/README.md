@@ -10,24 +10,7 @@ This topic is part of [chapter 13 — QML and C++ Communication](../README.md).
 
 A **context property** injects an existing C++ `QObject` into QML's root context under a string name (`backend`), making it visible to every QML file loaded by that engine. QML can call methods marked `Q_INVOKABLE` or declared under `public slots:`, pass arguments and receive return values through automatic Qt/JS type conversion, and observe C++ signals with `Connections`. The C++ object stays owned by C++ and must outlive the engine. For type-safe, module-scoped registration, prefer `QML_ELEMENT` / `QML_SINGLETON` (topic 04).
 
-```text
-┌─────────────────────── main.cpp (C++) ───────────────────────┐
-│ Backend backend;                     ← created first         │
-│ QQmlApplicationEngine engine;                                │
-│ engine.rootContext()                                         │
-│     ->setContextProperty("backend", &backend);               │
-└──────────────────────────────┬───────────────────────────────┘
-                               │ injects object under a string name
-                               ▼
-┌────────────────────── QML root context ──────────────────────┐
-│ "backend" → Backend*        visible to every QML file        │
-│                                                              │
-│ backend.greet("Sara")  ← Q_INVOKABLE returns string          │
-│ backend.add(2, 3)      ← Q_INVOKABLE returns number          │
-│ backend.sayHello()     ← public slot called from QML         │
-│ backend.notify(...) ──► emit messageLogged ──► Connections   │
-└──────────────────────────────────────────────────────────────┘
-```
+![Diagram of exposing a C++ Backend to QML with setContextProperty and calling its Q_INVOKABLE methods and public slots, with C++ signals observed through Connections.](images/context-property-and-invokable.png)
 
 ---
 

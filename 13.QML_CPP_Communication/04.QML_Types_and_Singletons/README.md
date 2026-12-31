@@ -10,21 +10,7 @@ This topic is part of [chapter 13 — QML and C++ Communication](../README.md).
 
 **QML type registration** lets QML use a C++ class as if it were a built-in QML type. Marking a class with `QML_ELEMENT` makes it instantiable — QML writes `Counter { }` and the engine creates and owns a new C++ object. Adding `QML_SINGLETON` creates exactly one engine-owned instance exposed under the type name — QML writes `AppState.counter` with no instance declaration. The build system generates the registration code from `qt_add_qml_module(... SOURCES ...)`, and each QML file simply imports the module by its URI. This replaces string-based `setContextProperty()` lookup and imperative `qmlRegisterType()` calls with typed, `qmllint`-friendly declarations.
 
-```text
-┌───────────────────────── C++ types ──────────────────────────┐
-│ Counter.h   QML_ELEMENT             → instantiable class     │
-│ AppState.h  QML_ELEMENT+QML_SINGLETON → one shared object    │
-│ #include <QtQml/qqml.h>               Q_OBJECT + Q_PROPERTY  │
-└──────────────────────────────┬───────────────────────────────┘
-                               │ qt_add_qml_module(SOURCES ...)
-                               ▼ generates registration code
-┌──────────────── QML: import QmlTypesExample ─────────────────┐
-│ Counter { id: leftCounter }    ← QML owns a new C++ object   │
-│ Counter { id: rightCounter }   ← independent instance/state  │
-│ AppState.counter / increment() ← engine-owned singleton      │
-│ SingletonReader.qml            ← reads the SAME AppState     │
-└──────────────────────────────────────────────────────────────┘
-```
+![Diagram of QML type registration: qt_add_qml_module registers Counter as QML_ELEMENT and AppState as QML_SINGLETON, imported in QML as QmlTypesExample.](images/qml-types-singletons.png)
 
 ---
 

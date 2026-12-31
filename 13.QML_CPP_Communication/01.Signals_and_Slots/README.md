@@ -10,20 +10,7 @@ This topic is part of [chapter 13 — QML and C++ Communication](../README.md).
 
 Qt is event-driven: a **signal** announces that something happened, and a **handler or slot** runs in response. QML gives every element built-in signals, every property an automatic change signal, and lets you declare custom signals handled directly, through `Connections`, or with `signal.connect()`. C++ `QObject` classes declare signals and slots and wire them with `QObject::connect()`. Across the boundary, C++ signals are observed in QML with `Connections`, while QML can call or connect to C++ slots. This topic covers those paths and ends with one runnable example that demonstrates them in four cards.
 
-```text
-┌──────────────────────────── QML ─────────────────────────────┐
-│ built-in signals     property signals      custom signals    │
-│ onClicked            onWidthChanged         signal greeting()│
-│       │                     │                     │          │
-│       └────────────► handler / Connections ◄─────┘           │
-└───────────────┬──────────────────────────────▲───────────────┘
-                │ call slot / connect          │ C++ signal
-                ▼                              │ observed with
-┌─────────────────────────── C++ ──────────────┴───────────────┐
-│ QObject: signals: ── QObject::connect() ──► public slots     │
-│           emit signal(args)                                  │
-└──────────────────────────────────────────────────────────────┘
-```
+![Diagram of Qt signals and slots: QML built-in and custom signals are handled separately from the C++ Sender → QObject::connect() → Receiver flow, with the Receiver signal observed in QML through Connections.](images/signals-and-slots.png)
 
 ---
 

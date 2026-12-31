@@ -10,21 +10,7 @@ This topic is part of [chapter 13 — QML and C++ Communication](../README.md).
 
 A **`Q_PROPERTY`** registers a C++ value in Qt's meta-object system so QML sees it as a native property. QML reads go through the `READ` getter, writes go through the `WRITE` setter, and the `NOTIFY` signal tells every binding that read the property to re-evaluate. A property without `WRITE` is read-only; a computed getter can still refresh through another property's `NOTIFY` signal, as `doubled` does here. This topic uses a `Counter` exposed as the context property `counter` and a three-card example covering `READ + NOTIFY`, `WRITE` from QML and C++, and explicit signal observation with `Connections`.
 
-```text
-┌──────────────────────────── QML ─────────────────────────────┐
-│ Label { text: counter.value }  ← binding reads property      │
-│         │ read (READ)                   ▲ NOTIFY re-evaluates│
-│         ▼                               │ re-evaluates       │
-│ Slider.onMoved → counter.value = 25     │                    │
-│         │ WRITE setValue(25)            │                    │
-└─────────┼───────────────────────────────┼────────────────────┘
-          ▼                               │ valueChanged(25)
-┌──────────────────────── C++: Counter ────────────────────────┐
-│ setValue(25) → if value changed: m_value = 25                │
-│              → emit valueChanged(25)  ──► refreshes bindings │
-│ doubled() = m_value * 2  (computed READ, same NOTIFY)        │
-└──────────────────────────────────────────────────────────────┘
-```
+![Diagram of a Q_PROPERTY reactive loop between QML bindings and the C++ Counter, showing READ, WRITE, NOTIFY, FINAL and the valueChanged signal re-evaluating bindings.](images/qproperty-bindings.png)
 
 ---
 

@@ -2,11 +2,15 @@
 
 > **Goal:** put the whole chapter together in one small but complete application: a C++ `TaskManager` backend registered with `QML_ELEMENT`, reactive `Q_PROPERTY` summaries, `Q_INVOKABLE` actions, C++ event signals, and a `QVariantList` model driving a QML `ListView`, progress bar, counters and status line.
 
-**The one-sentence version:**
+This topic is part of [chapter 13 — QML and C++ Communication](../README.md).
+
+---
+
+## Summary
 
 > The C++ `TaskManager` owns the task list and all mutations; QML reads its properties through bindings, calls its invokables from buttons and fields, renders its `QVariantList` as a `ListView`, and listens to its signals with `Connections` — no manual UI refresh anywhere.
 
-This topic is part of [chapter 13 — QML and C++ Communication](../README.md).
+![Diagram of the Task Manager app: the C++ TaskManager backend exposes tasks, counters and invokable methods to the QML window, with tasksChanged, taskAdded and taskCompleted signals.](images/task-manager-app.png)
 
 ---
 
