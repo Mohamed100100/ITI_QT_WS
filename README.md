@@ -20,6 +20,7 @@ Qt 6 learning workspace: revision notes, practice sessions, and tasks.
 | [11.Resizing_and_Responsive_Layouts](11.Resizing_and_Responsive_Layouts/README.md) | Resizing and responsive layouts — window constraints, anchors, layouts (`Layout.fill*`, preferred/max/stretch), fixed vs flexible sizing, breakpoints, reusable auto-sizing components |
 | [12.QML_Code_Organization](12.QML_Code_Organization/README.md) | QML code organization and design structure — screen inventory and per-screen structure (Audio Player case study), screen decomposition (header/body/bottom bar), files/folders/naming, component API, data flow and composition, theme singleton, refactoring shared components |
 | [13.QML_CPP_Communication](13.QML_CPP_Communication/README.md) | QML ↔ C++ communication — signals and slots (QML handlers, `Connections`, custom signals, C++ `QObject::connect`), context properties and `Q_INVOKABLE`, `Q_PROPERTY` + bindings, `QML_ELEMENT` / `QML_SINGLETON` modules, Task Manager app |
+| [21.Network_and_REST](21.Network_and_REST/README.md) | Network and REST — frontend/backend/API bridge, JSON objects and arrays, HTTP requests/responses and methods, REST basics, status codes, pure-QML `XMLHttpRequest` + `JSON.parse()` + `ListModel`/`ListView` consuming `dummyjson.com/users`, and C++ `QNetworkAccessManager` alternative |
 
 ## Roadmap
 

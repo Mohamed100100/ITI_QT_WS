@@ -20,7 +20,7 @@ It is built from two references:
 |---|---|---|---|
 | A — Foundations | 00–03 | What Qt is, setup, architecture, first project | ✅ 4 / 4 |
 | B — Frontend and Communication | 04–18 | QML, Qt Quick and the QML↔C++ bridge | ✅ 9 / 15 |
-| C — Backend | 19–25 | C++ and Qt Core, threads, network, SQL, i18n, media, build | 🔜 0 / 7 |
+| C — Backend | 19–25 | C++ and Qt Core, threads, network, SQL, i18n, media, build | ✅ 1 / 7 |
 | D — Practice | 26 | Consolidation projects | 🔜 0 / 1 |
 
 ---
@@ -300,16 +300,18 @@ Transforms and animations:
 7. Updating QML from threads
 8. Common mistakes
 
-## 21 — Network and REST 🔜
+## 21 — Network and REST ✅
 
-0. HTTP request and response
-1. QNetworkAccessManager
-2. GET, POST, PUT, DELETE
-3. JSON parsing
-4. REST API basics
-5. Status codes and errors
-6. Passing data to QML
-7. Consuming a real API
+[Open the chapter →](21.Network_and_REST/README.md)
+
+0. Frontend, backend and the API bridge
+1. `XMLHttpRequest` lifecycle — `open`, `send`, `readyState`, `onreadystatechange`
+2. HTTP request and response — GET/POST/PUT/DELETE, headers, body, status codes
+3. JSON parsing — objects vs arrays, `JSON.parse` / `JSON.stringify`
+4. REST API basics — resources, endpoints, communication flow
+5. Errors and loading states — status codes, network failure, JSON errors
+6. Passing data to QML — `ListModel.append`, `ListView` delegate
+7. Consuming a real API — `https://dummyjson.com/users` pure-QML app (+ C++ `QNetworkAccessManager` alternative)
 
 ## 22 — Storage and SQL 🔜
 
