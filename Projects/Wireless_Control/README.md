@@ -206,7 +206,7 @@ nmcli device wifi list
 - [09 — Qt Quick Controls](../../09.QuickControls/README.md) — `Switch`, `RoundButton`, `Button`, `BusyIndicator`, `ScrollBar`
 - [10 — Navigation Between Pages](../../10.Navigation_Between_Pages/README.md) — `StackView` navigation
 - [13 — QML and C++ Communication](../../13.QML_CPP_Communication/README.md) — context properties, `Q_PROPERTY`, `Q_INVOKABLE` and signals
-- [Study — Understanding DBus in Linux](../../Study/session3/DBUS.md) — new study point: system bus, `QtDBus`, NetworkManager/BlueZ and how D-Bus backs the Wi-Fi backend
+- [15 — D-Bus and System Services](../../15.DBus/README.md) — system bus, `QtDBus`, NetworkManager/BlueZ and how D-Bus backs the Wi-Fi backend
 
 ---
 

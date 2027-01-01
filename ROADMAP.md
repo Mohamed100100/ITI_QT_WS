@@ -1,6 +1,6 @@
 # Roadmap — Qt 6 Revision Repo
 
-This is the full plan for the revision half of this repository: **27 chapters**, **220 points**, ordered as **foundations → frontend → QML↔C++ communication → backend → practice**.
+This is the full plan for the revision half of this repository: **28 chapters**, **227 points**, ordered as **foundations → frontend → QML↔C++ communication → backend → practice**.
 
 It is built from two references:
 
@@ -9,7 +9,7 @@ It is built from two references:
 
 ## How to read this
 
-- Chapters are numbered `00`–`26` and map to folders at the repo root.
+- Chapters are numbered `00`–`27` and map to folders at the repo root.
 - Each point is one teachable topic, numbered from `0`.
 - **✅ written** — the chapter folder exists and the points are covered.
 - **🔜 planned** — the chapter is not written yet; no link is provided.
@@ -19,9 +19,9 @@ It is built from two references:
 | Part | Chapters | Focus | Status |
 |---|---|---|---|
 | A — Foundations | 00–03 | What Qt is, setup, architecture, first project | ✅ 4 / 4 |
-| B — Frontend and Communication | 04–19 | QML, Qt Quick, network and the QML↔C++ bridge | ✅ 10 / 16 |
-| C — Backend | 20–25 | C++ and Qt Core, threads, SQL, i18n, media, build | 🔜 0 / 6 |
-| D — Practice | 26 | Consolidation projects | 🔜 0 / 1 |
+| B — Frontend and Communication | 04–20 | QML, Qt Quick, network, D-Bus and the QML↔C++ bridge | ✅ 11 / 17 |
+| C — Backend | 21–26 | C++ and Qt Core, threads, SQL, i18n, media, build | 🔜 0 / 6 |
+| D — Practice | 27 | Consolidation projects | 🔜 0 / 1 |
 
 ---
 
@@ -235,11 +235,21 @@ Transforms and animations:
 5. Errors and loading states — status codes, network failure, JSON errors
 6. Passing data to QML — `ListModel.append`, `ListView` delegate
 7. Consuming a real API — `https://dummyjson.com/users` pure-QML app (+ C++ `QNetworkAccessManager` alternative)
-8. D-Bus and system services — system vs session bus, `QtDBus`, NetworkManager/BlueZ IPC ([study note](Study/session3/DBUS.md)); helps with the [Wireless Control](Projects/Wireless_Control/README.md) app
 
-Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
+## 15 — D-Bus and System Services ✅
 
-## 15 — Forms and Input Controls 🔜
+[Open the chapter →](15.DBus/README.md)
+
+0. What D-Bus is — IPC message bus, services, object paths, interfaces, methods
+1. System bus vs session bus
+2. System services — NetworkManager, BlueZ, UPower, UDisks2
+3. Examples of bus usage — Wi-Fi GUI, Bluetooth manager, notifications
+4. Why D-Bus is used — central control, security, safety, simplicity
+5. Using D-Bus in Qt — `QDBusConnection`, `QDBusInterface`, method calls
+6. Practical examples — Wi-Fi via NetworkManager, desktop notifications
+7. Wireless Control case study — `WifiManager` over NetworkManager system bus; Bluetooth backend simulated/BlueZ path
+
+## 16 — Forms and Input Controls 🔜
 
 0. Controls vs plain Items
 1. `TextField` and `TextArea`
@@ -249,7 +259,7 @@ Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 5. Form layouts with layouts and validation
 6. Customizing controls and styles
 
-## 16 — Model / View 🔜
+## 17 — Model / View 🔜
 
 0. Models: ListModel, arrays, C++
 1. ListView, GridView, PathView
@@ -260,7 +270,7 @@ Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 6. Sections, header, footer
 7. Performance with large models
 
-## 17 — Dialogs and Popups 🔜
+## 18 — Dialogs and Popups 🔜
 
 0. Popup basics
 1. Dialog and MessageDialog
@@ -269,7 +279,7 @@ Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 4. Modal popups
 5. Custom popup styling
 
-## 18 — Animation 🔜
+## 19 — Animation 🔜
 
 0. Property, Number, Color animations
 1. Easing curves
@@ -280,7 +290,7 @@ Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 6. Animations in delegates
 7. Effects: neon border, ripple, progress, navbar, theme switch
 
-## 19 — Positioning, Anchors and Implicit Sizing 🔜
+## 20 — Positioning, Anchors and Implicit Sizing 🔜
 
 0. X, Y, Z
 1. Width, height, implicit sizes
@@ -293,7 +303,7 @@ Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 
 # Part C — Backend (C++)
 
-## 20 — C++ Refresher and Project Design 🔜
+## 21 — C++ Refresher and Project Design 🔜
 
 0. Classes, headers, sources
 1. Constructors, destructors, RAII
@@ -304,7 +314,7 @@ Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 6. Sequence diagram
 7. CMake project skeleton
 
-## 21 — Threads 🔜
+## 22 — Threads 🔜
 
 0. Why threads
 1. The GUI thread
@@ -316,7 +326,7 @@ Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 7. Updating QML from threads
 8. Common mistakes
 
-## 22 — Storage and SQL 🔜
+## 23 — Storage and SQL 🔜
 
 0. Settings for simple persistence
 1. File I/O
@@ -328,7 +338,7 @@ Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 7. Full CRUD application
 8. Migrations
 
-## 23 — Internationalization 🔜
+## 24 — Internationalization 🔜
 
 0. i18n vs l10n
 1. qsTr, tr, qsTranslate
@@ -340,7 +350,7 @@ Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 7. Runtime language switching
 8. RTL considerations
 
-## 24 — Multimedia 🔜
+## 25 — Multimedia 🔜
 
 0. MediaPlayer, AudioOutput, VideoOutput
 1. Local vs streamed media
@@ -348,7 +358,7 @@ Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 3. Radio and streaming
 4. Camera and capture
 
-## 25 — Build and Deployment 🔜
+## 26 — Build and Deployment 🔜
 
 0. CMake targets
 1. Debug vs Release
@@ -362,7 +372,7 @@ Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 
 # Part D — Practice
 
-## 26 — Projects 🔜
+## 27 — Projects 🔜
 
 0. Mini Project 1
 1. Registration form
@@ -396,53 +406,53 @@ Every lecture from the playlist is assigned to a chapter.
 | 11 | Positioning: X, Y & Z | 05, 08 |
 | 12 | Positioning: Anchors | 11 |
 | 13 | Column and Row | 08, 11 |
-| 14 | Mini Project 1 | 26 |
+| 14 | Mini Project 1 | 27 |
 | 15 | Customizing BusyIndicator | 09 |
 | 16 | Customizing CheckBox | 09 |
-| 17 | ListView, ListModel, Delegate | 16 |
-| 18 | TextField & Input | 15 |
-| 19 | Registration Form (Part 1) | 26 |
-| 20 | Registration Form (Part 2) | 26 |
+| 17 | ListView, ListModel, Delegate | 17 |
+| 18 | TextField & Input | 16 |
+| 19 | Registration Form (Part 1) | 27 |
+| 20 | Registration Form (Part 2) | 27 |
 | 21 | ContextProperty | 13 |
 | 22 | qmlRegisterType | 13 |
 | 23 | qmlRegisterSingletonType | 13 |
 | 24 | QML_ELEMENT, QML_SINGLETON & Modules | 13 |
-| 25 | Project — Login Form UI | 26 |
+| 25 | Project — Login Form UI | 27 |
 | 26 | Layouts — RowLayout, ColumnLayout, GridLayout | 08, 11 |
 | 27 | Shapes — Manual Gradient & PathRectangle | 07 |
 | 28 | Shapes — Continued | 07 |
-| 29 | Project — Upload File Form | 26 |
+| 29 | Project — Upload File Form | 27 |
 | 30 | ApplicationWindow | 04 |
-| 31 | Build Static Qt 6+ | 25 |
-| 31.5 | More Explanation on Static Qt | 25 |
-| 32 | Popup and Timer | 17 |
-| 33 | Todo App (Part 1) | 26 |
-| 34 | ListModel methods & ScrollBar | 16 |
-| 35 | Todo App (Part 2) | 26 |
-| 36 | Animations (Part 1) | 18 |
-| 37 | Animations (Part 2) | 18 |
-| 38 | Neon Border Animation | 18 |
+| 31 | Build Static Qt 6+ | 26 |
+| 31.5 | More Explanation on Static Qt | 26 |
+| 32 | Popup and Timer | 18 |
+| 33 | Todo App (Part 1) | 27 |
+| 34 | ListModel methods & ScrollBar | 17 |
+| 35 | Todo App (Part 2) | 27 |
+| 36 | Animations (Part 1) | 19 |
+| 37 | Animations (Part 2) | 19 |
+| 38 | Neon Border Animation | 19 |
 | 39 | RectangularShadow | 07 |
-| 40 | Tab Navbar Animation | 18 |
-| 41 | BorderButton Animation | 18 |
-| 42 | Circular Progress Animation | 18 |
-| 43 | Ripple Effect Animation | 18 |
+| 40 | Tab Navbar Animation | 19 |
+| 41 | BorderButton Animation | 19 |
+| 42 | Circular Progress Animation | 19 |
+| 43 | Ripple Effect Animation | 19 |
 | 44 | StackView and Page | 10 |
-| 45 | SaaS Dashboard (Part 1) | 26 |
-| 46 | SaaS Dashboard (Part 2) | 26 |
-| 47 | SaaS Dashboard (Part 3) | 26 |
-| 48 | SaaS Dashboard (Part 4) | 26 |
+| 45 | SaaS Dashboard (Part 1) | 27 |
+| 46 | SaaS Dashboard (Part 2) | 27 |
+| 47 | SaaS Dashboard (Part 3) | 27 |
+| 48 | SaaS Dashboard (Part 4) | 27 |
 | 49 | Customizing ComboBox | 09 |
-| 50 | Getting Started with Qt SQL | 22 |
-| 51 | Qt SQL: Fetch and Insert | 22 |
-| 52 | Qt SQL: Update and Delete | 22 |
-| 53 | Qt SQL: CRUD Project (Part 1) | 22 + 26 |
-| 54 | Qt SQL: CRUD Project (Part 2) | 22 + 26 |
+| 50 | Getting Started with Qt SQL | 23 |
+| 51 | Qt SQL: Fetch and Insert | 23 |
+| 52 | Qt SQL: Update and Delete | 23 |
+| 53 | Qt SQL: CRUD Project (Part 1) | 23 + 27 |
+| 54 | Qt SQL: CRUD Project (Part 2) | 23 + 27 |
 | 55 | Navigate between pages | 10 |
 | 56 | Qt Network — Introduction | 14 |
 | 57 | Qt Network — Passing to QML | 14 |
-| 58 | Animated Theme Switch | 18 |
-| 59 | Modal Popups | 17 |
+| 58 | Animated Theme Switch | 19 |
+| 59 | Modal Popups | 18 |
 
 # Appendix B — Repo folder coverage
 
@@ -463,16 +473,16 @@ Every lecture from the playlist is assigned to a chapter.
 | `08.Signals_Slots` | 13 |
 | `09.Positioners` | 08, 11 |
 | `10.QuickControls` | 09 |
-| `11.Dialog` | 17 |
-| `12.ModelView` | 08, 16 |
-| `13.Animation` | 18 |
+| `11.Dialog` | 18 |
+| `12.ModelView` | 08, 17 |
+| `13.Animation` | 19 |
 | `14.Network` | 02, 14 |
-| `15.Storage` | 22 |
+| `15.Storage` | 23 |
 | `16.Cpp_QML_Communication` | 13 |
-| `17.Translations_Localization` | 23 |
-| `18.Qt_Threads` | 21 |
-| `19.Media_Radio_Player` | 24 |
-| `cppProject` | 20 |
+| `17.Translations_Localization` | 24 |
+| `18.Qt_Threads` | 22 |
+| `19.Media_Radio_Player` | 25 |
+| `cppProject` | 21 |
 
 # Appendix C — Not covered by either reference
 
@@ -489,10 +499,10 @@ These need separate sources (Qt documentation or dedicated material):
 
 ---
 
-# Standalone topics (outside the 27 chapters)
+# Standalone topics (outside the 28 chapters)
 
 Written explainers that cut across chapters rather than belonging to one:
 
 | Index | Topic | Covers | Related chapters |
 |---|---|---|---|
-| 04 | [04.Qml_Build_Pipeline_and_Runtime](04.Qml_Build_Pipeline_and_Runtime/README.md) | Build-time tools (moc, qmlcachegen/qmlsc, qmltc, rcc, compiler, linker) and what the QML Engine + V4 VM do at runtime — with diagrams | 03, 13, 25 |
+| 04 | [04.Qml_Build_Pipeline_and_Runtime](04.Qml_Build_Pipeline_and_Runtime/README.md) | Build-time tools (moc, qmlcachegen/qmlsc, qmltc, rcc, compiler, linker) and what the QML Engine + V4 VM do at runtime — with diagrams | 03, 13, 26 |

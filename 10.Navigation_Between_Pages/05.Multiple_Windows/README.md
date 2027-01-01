@@ -119,7 +119,7 @@ Bindings also work the other way (main → inspector) and can drive `visible`, t
 
 ### Dialog helpers
 
-Qt Quick Dialogs (`import QtQuick.Dialogs`) provides ready-made `MessageDialog`, `FileDialog`, `FolderDialog`, `ColorDialog`, and `FontDialog` for common modal dialogs. Use a custom `Window` with `modality` when you need a bespoke dialog layout; use the built-in dialogs when a standard one fits. ([15 — Dialogs and Popups](../../ROADMAP.md) will cover dialogs in depth.)
+Qt Quick Dialogs (`import QtQuick.Dialogs`) provides ready-made `MessageDialog`, `FileDialog`, `FolderDialog`, `ColorDialog`, and `FontDialog` for common modal dialogs. Use a custom `Window` with `modality` when you need a bespoke dialog layout; use the built-in dialogs when a standard one fits. ([18 — Dialogs and Popups](../../ROADMAP.md) will cover dialogs in depth.)
 
 ---
 

@@ -26,11 +26,6 @@ This is the roadmap's chapter **14 — Network and REST**. It works directly wit
 1. [01 — HTTP, REST and JSON](01.HTTP_REST_and_JSON/README.md) — learn the vocabulary and the data format first; its example parses JSON locally with no network.
 2. [02 — REST API with XMLHttpRequest](02.REST_API_with_XMLHttpRequest/README.md) — add the real network request on top of the same `ListModel` → `ListView` pattern.
 
-### Study notes
-
-- [HTTP, API and QML integration](../Study/session4/HTTP_API.md) — session 4 walkthrough of HTTP, REST, `XMLHttpRequest`, JSON parsing and the `ListModel` → `ListView` pipeline.
-- [Understanding DBus in Linux](../Study/session3/DBUS.md) — new study point for system-bus IPC with `QtDBus`; used by [Wireless Control](../Projects/Wireless_Control/README.md).
-
 ---
 
 ## 1. The bridge between frontend and backend
@@ -324,7 +319,130 @@ The concepts from topic 01 (HTTP methods, JSON, REST paths, status codes) apply 
 
 ---
 
-## 7. Common mistakes across all topics
+## 7. HTTP API integration walkthrough
+
+This section collects the session 4 notes that connect the API concepts to the QML example.
+
+### 7.1 API as a contract
+
+An **API (Application Programming Interface)** is a **contract** that describes how one software component can request data or actions from another. It defines:
+
+- the available operations (endpoints),
+- the required parameters,
+- the returned data format.
+
+A normal function declaration is also an API — a **local API**:
+
+```cpp
+int add(int a, int b);
+```
+
+A **web API** is the same idea over **network communication**:
+
+```text
+GET /users
+```
+
+Both define:
+```text
+input → behavior → output
+```
+
+An API is a **logical interface**, not necessarily a physical component: it only describes how two systems communicate. Think of it like a **restaurant menu** — the customer orders from the menu, the kitchen prepares the food, and the menu is the contract between them. For this chapter, `https://dummyjson.com/users` is the menu/endpoint that returns user data; documentation for it is at `https://dummyjson.com/docs/users`.
+
+### 7.2 The three QML helper functions
+
+The example app is built from three functions:
+
+| Function | Job |
+|---|---|
+| `fetchData(url, callback)` | Generic transport: create `XMLHttpRequest`, call `open("GET", url)`, call `send()`, and invoke the callback when the request finishes |
+| `fetchUsers()` | API-specific logic: clear the model, call `fetchData("https://dummyjson.com/users", ...)`, parse the JSON, loop over `data.users`, and call `addUserToModel()` |
+| `addUserToModel(firstName, lastName)` | Model update: `listModelId.append({ "userdata": firstName + " " + lastName })` |
+
+### 7.3 Request lifecycle Q&A
+
+**Why does `onreadystatechange` run multiple times?**
+
+The request passes through several states. A typical sequence is:
+
+```text
+readyState = 1  (OPENED)
+readyState = 2  (HEADERS_RECEIVED)
+readyState = 3  (LOADING)   ← may fire more than once
+readyState = 4  (DONE)      ← full response is available
+```
+
+The handler runs each time the state changes; only state `4` (`XMLHttpRequest.DONE`) carries the completed response.
+
+**Is the handler called four times?**
+
+Usually around four times, but the exact number can vary (state `3` may fire more than once). Only the final `DONE` call is important.
+
+**When does the request start?**
+
+When `xhr.send()` is called — `xhr.open()` only prepares the method and URL.
+
+**When does the callback execute?**
+
+When the request is complete **and** successful:
+
+```text
+readyState === XMLHttpRequest.DONE
+and
+status === 200
+```
+
+Otherwise the callback receives `null` and the status code so the UI can show an error.
+
+### 7.4 End-to-end execution flow
+
+```text
+User clicks button
+        ↓
+fetchUsers()
+        ↓
+listModelId.clear()
+        ↓
+fetchData(url, callback)
+        ↓
+XMLHttpRequest.open + send
+        ↓
+HTTP GET https://dummyjson.com/users
+        ↓
+Server responds
+        ↓
+readyState changes: 1 → 2 → 3 → 4 (DONE)
+        ↓
+status === 200
+        ↓
+callback(xhr.responseText, 200)
+        ↓
+JSON.parse(responseText)
+        ↓
+data.users.forEach(...)
+        ↓
+addUserToModel(firstName, lastName)
+        ↓
+ListModel.append({ "userdata": "First Last" })
+        ↓
+ListView updates automatically
+```
+
+### 7.5 What this pipeline teaches
+
+- **HTTP** — the protocol that carries the request and response.
+- **API** — the contract describing endpoints, inputs and output format.
+- **REST** — HTTP methods + resource URLs returning JSON.
+- **JSON parsing** — `JSON.parse()` turns text into JavaScript objects.
+- **Asynchronous networking** — the result arrives in a callback, not immediately after `send()`.
+- **QML `ListModel`** — the bridge from parsed data to the `ListView` UI.
+
+The same architecture is used in Qt apps, mobile apps, web apps, embedded dashboards and cloud-connected systems. For a real-world Qt example in this repo, see the [Weather App](../Projects/Weather_App/README.md), which uses the same `XMLHttpRequest` → `JSON.parse()` → `ListModel` → `ListView` pipeline with Open-Meteo.
+
+---
+
+## 8. Common mistakes across all topics
 
 - ❌ **Treating the response as an object before parsing.** `xhr.responseText` is a `string`; call `JSON.parse(responseText)` first, inside `try/catch` for malformed JSON.
 - ❌ **Using the result immediately after `send()`.** The request is async; work in the callback / `onreadystatechange`.
@@ -338,7 +456,7 @@ The concepts from topic 01 (HTTP methods, JSON, REST paths, status codes) apply 
 
 ---
 
-## 8. Key takeaways
+## 9. Key takeaways
 
 - **Frontend asks, backend answers.** The frontend displays and collects input; the backend owns data; the bridge is an API over HTTP.
 - **JSON is text, not an object yet.** Objects use `{}`, arrays use `[]`; `JSON.parse()` turns text into JavaScript values, and `JSON.stringify()` does the reverse.
@@ -351,7 +469,7 @@ The concepts from topic 01 (HTTP methods, JSON, REST paths, status codes) apply 
 
 ---
 
-## 9. References
+## 10. References
 
 - **GitHub:** [anaskhamees/Qt6_QML — 14.Network](https://github.com/anaskhamees/Qt6_QML/tree/main/14.Network) — frontend/backend, API, JSON, HTTP, REST notes and the accompanying QML example.
 - Qt documentation:
@@ -360,4 +478,8 @@ The concepts from topic 01 (HTTP methods, JSON, REST paths, status codes) apply 
   - [Network Programming with Qt](https://doc.qt.io/qt-6/network-programming.html)
   - [QNetworkAccessManager](https://doc.qt.io/qt-6/qnetworkaccessmanager.html)
   - [JSON Support in Qt](https://doc.qt.io/qt-6/json.html)
-- Related chapters: [02 — Frontend and Backend](../02.Frontend_Backend/README.md) · [08 — Positioners, Layouts and Model/View](../08.Positioners_Layouts_ModelView/README.md) · [09 — Qt Quick Controls](../09.QuickControls/README.md) · [12 — QML Code Organization](../12.QML_Code_Organization/README.md) · [13 — QML and C++ Communication](../13.QML_CPP_Communication/README.md)
+- Related chapters: [02 — Frontend and Backend](../02.Frontend_Backend/README.md) · [08 — Positioners, Layouts and Model/View](../08.Positioners_Layouts_ModelView/README.md) · [09 — Qt Quick Controls](../09.QuickControls/README.md) · [12 — QML Code Organization](../12.QML_Code_Organization/README.md) · [13 — QML and C++ Communication](../13.QML_CPP_Communication/README.md) · [15 — D-Bus and System Services](../15.DBus/README.md)
+
+---
+
+**Next chapter:** [15 — D-Bus and System Services](../15.DBus/README.md)

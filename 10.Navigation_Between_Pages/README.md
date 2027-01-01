@@ -265,7 +265,7 @@ nav.reset("home")
 |---|---|---|
 | Best for | UI-only routing, prototypes, small/medium apps | Routing tied to auth, backend, deep links, startup restoration, analytics, or shared across QML modules |
 | Route definitions | `Component`s registered in QML | Could hold URLs / `QUrl` / route ids / factory functions; the `StackView` can stay in QML and be assigned to the controller |
-| Effort | Very low | Requires exposing `Q_PROPERTY`, `Q_INVOKABLE`, signals, and registering the type (see [chapter 25 in the roadmap](../ROADMAP.md)) |
+| Effort | Very low | Requires exposing `Q_PROPERTY`, `Q_INVOKABLE`, signals, and registering the type (see [chapter 26 in the roadmap](../ROADMAP.md)) |
 | Testability | Good for pure QML apps | Easier to unit-test with Qt Test without a GUI |
 | Typical API | Same names: `register`, `navigate`, `replace`, `back`, `reset`, `navigated`, `navigationFailed` | Same API, C++ types |
 

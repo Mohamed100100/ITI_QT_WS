@@ -20,26 +20,19 @@ Qt 6 learning workspace: revision notes, practice sessions, and projects.
 | [11.Resizing_and_Responsive_Layouts](11.Resizing_and_Responsive_Layouts/README.md) | Resizing and responsive layouts — window constraints, anchors, layouts (`Layout.fill*`, preferred/max/stretch), fixed vs flexible sizing, breakpoints, reusable auto-sizing components |
 | [12.QML_Code_Organization](12.QML_Code_Organization/README.md) | QML code organization and design structure — screen inventory and per-screen structure (Audio Player case study), screen decomposition (header/body/bottom bar), files/folders/naming, component API, data flow and composition, theme singleton, refactoring shared components |
 | [13.QML_CPP_Communication](13.QML_CPP_Communication/README.md) | QML ↔ C++ communication — signals and slots (QML handlers, `Connections`, custom signals, C++ `QObject::connect`), context properties and `Q_INVOKABLE`, `Q_PROPERTY` + bindings, `QML_ELEMENT` / `QML_SINGLETON` modules, Task Manager app |
-| [14.Network](14.Network/README.md) | Network and REST — frontend/backend/API bridge, JSON objects and arrays, HTTP requests/responses and methods, REST basics, status codes, pure-QML `XMLHttpRequest` + `JSON.parse()` + `ListModel`/`ListView` consuming `dummyjson.com/users`, and C++ `QNetworkAccessManager` alternative |
-
-## Study notes
-
-Supplementary session notes are indexed in [Study](Study/README.md):
-
-- [Understanding DBus in Linux](Study/session3/DBUS.md) — **new point:** D-Bus, system/session buses and `QtDBus`; directly supports the [Wireless Control](Projects/Wireless_Control/README.md) app's NetworkManager backend.
-- [HTTP, API and QML integration](Study/session4/HTTP_API.md) — supports the [Network and REST](14.Network/README.md) part.
-- [Qt QML ListModel and view types](Study/session4/ListModel_Views.md) — supports [Model/View](08.Positioners_Layouts_ModelView/README.md).
+| [14.Network](14.Network/README.md) | Network and REST — frontend/backend/API bridge, API contract and REST basics, JSON objects and arrays, HTTP requests/responses and methods, status codes, pure-QML `XMLHttpRequest` + `JSON.parse()` + `ListModel`/`ListView` consuming `dummyjson.com/users`, HTTP API integration walkthrough, and C++ `QNetworkAccessManager` alternative |
+| [15.DBus](15.DBus/README.md) | D-Bus and system services — system vs session bus, services/object paths/interfaces/methods, system services (`NetworkManager`, `BlueZ`, `UPower`), `QtDBus` calls, and the Wireless Control case study |
 
 ## Roadmap
 
-The full plan — 27 chapters, 220 points — is in [ROADMAP.md](ROADMAP.md).
+The full plan — 28 chapters, 227 points — is in [ROADMAP.md](ROADMAP.md).
 
 | Part | Chapters | Focus |
 |---|---|---|
 | A — Foundations | 00–03 | What Qt is, setup, architecture, first project ✅ |
-| B — Frontend and Communication | 04–19 | QML, Qt Quick, network and the QML↔C++ bridge |
-| C — Backend | 20–25 | C++ and Qt Core, threads, SQL, i18n, media, build |
-| D — Practice | 26 | Consolidation projects |
+| B — Frontend and Communication | 04–20 | QML, Qt Quick, network, D-Bus and the QML↔C++ bridge |
+| C — Backend | 21–26 | C++ and Qt Core, threads, SQL, i18n, media, build |
+| D — Practice | 27 | Consolidation projects |
 
 ## Projects
 
