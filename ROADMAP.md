@@ -1,6 +1,6 @@
 # Roadmap — Qt 6 Revision Repo
 
-This is the full plan for the revision half of this repository: **27 chapters**, **219 points**, ordered as **foundations → frontend → QML↔C++ communication → backend → practice**.
+This is the full plan for the revision half of this repository: **27 chapters**, **220 points**, ordered as **foundations → frontend → QML↔C++ communication → backend → practice**.
 
 It is built from two references:
 
@@ -235,6 +235,9 @@ Transforms and animations:
 5. Errors and loading states — status codes, network failure, JSON errors
 6. Passing data to QML — `ListModel.append`, `ListView` delegate
 7. Consuming a real API — `https://dummyjson.com/users` pure-QML app (+ C++ `QNetworkAccessManager` alternative)
+8. D-Bus and system services — system vs session bus, `QtDBus`, NetworkManager/BlueZ IPC ([study note](Study/session3/DBUS.md)); helps with the [Wireless Control](Projects/Wireless_Control/README.md) app
+
+Study note: [HTTP, API and QML integration](Study/session4/HTTP_API.md)
 
 ## 15 — Forms and Input Controls 🔜
 

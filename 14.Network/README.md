@@ -26,6 +26,11 @@ This is the roadmap's chapter **14 — Network and REST**. It works directly wit
 1. [01 — HTTP, REST and JSON](01.HTTP_REST_and_JSON/README.md) — learn the vocabulary and the data format first; its example parses JSON locally with no network.
 2. [02 — REST API with XMLHttpRequest](02.REST_API_with_XMLHttpRequest/README.md) — add the real network request on top of the same `ListModel` → `ListView` pattern.
 
+### Study notes
+
+- [HTTP, API and QML integration](../Study/session4/HTTP_API.md) — session 4 walkthrough of HTTP, REST, `XMLHttpRequest`, JSON parsing and the `ListModel` → `ListView` pipeline.
+- [Understanding DBus in Linux](../Study/session3/DBUS.md) — new study point for system-bus IPC with `QtDBus`; used by [Wireless Control](../Projects/Wireless_Control/README.md).
+
 ---
 
 ## 1. The bridge between frontend and backend

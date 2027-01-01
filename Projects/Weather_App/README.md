@@ -194,6 +194,7 @@ curl 'https://api.open-meteo.com/v1/forecast?latitude=30.06&longitude=31.25&curr
 - [14 / 01 — HTTP, REST and JSON](../../14.Network/01.HTTP_REST_and_JSON/README.md) — JSON parsing into `ListModel`
 - [14 / 02 — REST API with XMLHttpRequest](../../14.Network/02.REST_API_with_XMLHttpRequest/README.md) — async request/callback pattern
 - [11 — Resizing and Responsive Layouts](../../11.Resizing_and_Responsive_Layouts/README.md) — window minimums and layouts
+- [Study — HTTP, API and QML integration](../../Study/session4/HTTP_API.md) — session walkthrough of HTTP → JSON → `ListModel` → `ListView`
 
 ---
 

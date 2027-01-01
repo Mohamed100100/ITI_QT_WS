@@ -22,9 +22,17 @@ Qt 6 learning workspace: revision notes, practice sessions, and projects.
 | [13.QML_CPP_Communication](13.QML_CPP_Communication/README.md) | QML ↔ C++ communication — signals and slots (QML handlers, `Connections`, custom signals, C++ `QObject::connect`), context properties and `Q_INVOKABLE`, `Q_PROPERTY` + bindings, `QML_ELEMENT` / `QML_SINGLETON` modules, Task Manager app |
 | [14.Network](14.Network/README.md) | Network and REST — frontend/backend/API bridge, JSON objects and arrays, HTTP requests/responses and methods, REST basics, status codes, pure-QML `XMLHttpRequest` + `JSON.parse()` + `ListModel`/`ListView` consuming `dummyjson.com/users`, and C++ `QNetworkAccessManager` alternative |
 
+## Study notes
+
+Supplementary session notes are indexed in [Study](Study/README.md):
+
+- [Understanding DBus in Linux](Study/session3/DBUS.md) — **new point:** D-Bus, system/session buses and `QtDBus`; directly supports the [Wireless Control](Projects/Wireless_Control/README.md) app's NetworkManager backend.
+- [HTTP, API and QML integration](Study/session4/HTTP_API.md) — supports the [Network and REST](14.Network/README.md) part.
+- [Qt QML ListModel and view types](Study/session4/ListModel_Views.md) — supports [Model/View](08.Positioners_Layouts_ModelView/README.md).
+
 ## Roadmap
 
-The full plan — 27 chapters, 219 points — is in [ROADMAP.md](ROADMAP.md).
+The full plan — 27 chapters, 220 points — is in [ROADMAP.md](ROADMAP.md).
 
 | Part | Chapters | Focus |
 |---|---|---|
