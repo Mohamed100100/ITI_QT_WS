@@ -97,3 +97,10 @@ release/
 .qmlc/
 *.qmlc
 *.jsc
+
+# Screen recordings / videos
+*.mkv
+*.mp4
+*.mov
+*.avi
+*.webm
